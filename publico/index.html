@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DeckPhone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deck">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="icon" href="/icone-180.png">
+<link rel="manifest" href="/app.webmanifest" crossorigin="use-credentials">
+<link rel="stylesheet" href="/deck.css">
+</head>
+<body class="celular">
+<div id="painel" class="painel" hidden>
+  <nav class="trilho vidro-base">
+    <button id="energia" class="energia" aria-haspopup="dialog" aria-label="Desligar ou finalizar sessão"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg>Desligar</button>
+    <div id="abas" class="abas" role="tablist" aria-label="Abas">
+      <i class="marcador"></i>
+    </div>
+  </nav>
+
+</div>
+<div id="guardados" hidden>
+  <section id="abertos" class="abertos" hidden></section>
+
+  <section id="acesso" class="acesso" hidden>
+    <div id="visor" class="visor vidro-base"><img id="tela" alt="Tela do Mac" draggable="false" hidden><p id="visor-aviso">Carregando a tela…</p></div>
+    <div id="comandos" class="comandos">
+      <button id="cmd-tela" class="botao" hidden>Tela 1</button>
+      <button id="cmd-zoom" class="botao">Ampliar</button>
+      <button id="cmd-controle" class="botao" aria-pressed="false">Controlar</button>
+      <button id="cmd-subir" class="botao" aria-label="Rolar para cima" hidden>Subir</button>
+      <button id="cmd-descer" class="botao" aria-label="Rolar para baixo" hidden>Descer</button>
+    </div>
+  </section>
+</div>
+
+<form id="entrada" class="entrada" hidden>
+  <h1>Digite a senha</h1>
+  <div class="campo">
+    <input id="senha" type="password" maxlength="64" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Senha" aria-describedby="aviso-senha" required>
+    <button id="ver-senha" class="botao" type="button" aria-pressed="false">Mostrar</button>
+    <button id="entrar" class="botao principal" type="submit">Entrar</button>
+  </div>
+  <p id="aviso-senha" role="status"></p>
+</form>
+
+<dialog id="menu-energia" class="menu" tabindex="-1" aria-label="Desligar">
+  <button id="bloquear-mac" class="opcao-menu"><b>Bloquear o Mac</b><small>Tudo continua aberto. Para voltar, use a senha do Mac.</small></button>
+  <button id="sair" class="opcao-menu"><b>Sair deste celular</b><small>Pede a senha da próxima vez.</small></button>
+  <button id="desligar-deck" class="opcao-menu"><b>Desligar o DeckPhone</b><small>O Mac continua ligado. Para voltar, ligue pelo Terminal.</small></button>
+  <button id="sessao-mac" class="opcao-menu"><b>Finalizar sessão do Mac</b><small>Fecha os apps e volta à tela de entrada do Mac.</small></button>
+  <button id="desligar-mac" class="opcao-menu"><b>Desligar o Mac</b><small>Não dá para ligar de novo pelo celular.</small></button>
+  <p id="menu-nota" role="status"></p>
+  <button id="cancelar" class="botao">Cancelar</button>
+</dialog>
+<dialog id="fim-timer" class="menu fim-timer" tabindex="-1" aria-labelledby="fim-timer-titulo">
+  <h2 id="fim-timer-titulo">Tempo esgotado</h2>
+  <button id="fim-timer-ok" class="botao principal">Parar</button>
+  <button id="fim-timer-mais" class="botao">Mais 5 min</button>
+</dialog>
+<section id="fim" class="fim" hidden><h1 id="fim-titulo"></h1><p id="fim-texto"></p><button id="voltar" class="botao">Tentar conectar</button></section>
+
+<button id="cheia" class="cheia" hidden aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+<script type="module" src="/deck.js"></script>
+</body>
+</html>

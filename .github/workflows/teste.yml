@@ -1,0 +1,32 @@
+# Instala de verdade num Mac do GitHub a cada mudança e confere se a página abre.
+name: Teste
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar, com o Node.js próprio
+        run: SEM_ABRIR=1 NODE_PROPRIO=1 bash instalar.sh
+      - name: Ligar e abrir a página
+        run: |
+          "$HOME/Library/Application Support/DeckPhone/iniciar.command" > "$RUNNER_TEMP/deck.log" 2>&1 &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:4545/ | grep -q "DeckPhone" && ok=1 && break; sleep 1; done
+          grep -v "Senha:" "$RUNNER_TEMP/deck.log" || true
+          [ "${ok:-}" = 1 ]
+          curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4545/api/status | grep -q 401
+      - name: Atualizar sem perder a configuração
+        run: |
+          base="$HOME/Library/Application Support/DeckPhone"
+          antes=$(shasum "$base/dados/config.json"); SEM_ABRIR=1 bash instalar.sh
+          [ "$antes" = "$(shasum "$base/dados/config.json")" ]
+      - name: Remover
+        run: |
+          bash desinstalar.sh --sim
+          [ ! -e "$HOME/Library/Application Support/DeckPhone" ] && [ ! -e "$HOME/Applications/DeckPhone.app" ]

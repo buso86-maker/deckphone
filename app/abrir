@@ -1,0 +1,10 @@
+#!/bin/bash
+# Desligado: liga o programa no Terminal, que é quem tem as permissões. Ligado: abre o editor.
+pasta="$HOME/Library/Application Support/DeckPhone"
+porta=$(/usr/bin/plutil -extract porta raw -o - "$pasta/dados/config.json" 2>/dev/null)
+[[ "$porta" =~ ^[0-9]+$ ]] || porta=4545
+if /usr/bin/curl -s -o /dev/null -m 2 "http://127.0.0.1:$porta/"; then
+  exec /usr/bin/open "http://localhost:$porta/editor"
+else
+  exec /usr/bin/open -a Terminal "$pasta/iniciar.command"
+fi

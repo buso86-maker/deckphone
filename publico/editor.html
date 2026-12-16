@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Editor do DeckPhone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icone-180.png">
+<link rel="stylesheet" href="/deck.css">
+<link rel="stylesheet" href="/editor.css">
+</head>
+<body class="pagina-editor">
+<form id="entrada" class="entrada" hidden>
+  <h1>Digite a senha</h1>
+  <div class="campo">
+    <input id="senha" type="password" maxlength="64" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Senha" aria-describedby="aviso-senha" required>
+    <button id="ver-senha" class="botao" type="button" aria-pressed="false">Mostrar</button>
+    <button id="entrar" class="botao principal" type="submit">Entrar</button>
+  </div>
+  <p id="aviso-senha" role="status"></p>
+</form>
+
+<main id="editor" class="editor" hidden>
+  <header class="topo-editor">
+    <h1>Editor do DeckPhone</h1>
+    <span id="estado" role="status"></span>
+    <button id="desfazer" class="botao" type="button">Desfazer</button>
+    <button id="salvar" class="botao principal" type="button">Salvar</button>
+  </header>
+
+  <div class="mesa">
+    <div class="aparelho">
+      <div id="trilho" class="trilho-editor" role="group" aria-label="Abas"></div>
+      <div id="palco" class="palco"></div>
+    </div>
+    <p class="dica">Clique para editar. Arraste abas, blocos e botões para mudar de lugar.</p>
+    <div class="linha">
+      <button id="nova-aba" class="botao" type="button">Nova aba de apps</button>
+      <button id="nova-aba-blocos" class="botao" type="button">Nova aba de blocos</button>
+      <button id="nova-camada" class="botao" type="button">Nova camada</button>
+    </div>
+    <div id="ocultas" class="ocultas"></div>
+  </div>
+
+  <section id="ficha" class="ficha" aria-live="off"></section>
+
+  <section class="gerais">
+    <div>
+      <h2>Acesso e início</h2>
+      <p>Em casa, abra <strong id="endereco"></strong></p>
+      <p id="fora"></p>
+      <label class="marcar"><input id="inicio" type="checkbox"><span>Ligar junto com o Mac<small>Quando você entra na sua conta, o Terminal abre e o DeckPhone liga sozinho.</small></span></label>
+      <label class="marcar"><input id="controle" type="checkbox"><span>Permitir clicar no Mac pelo celular<small>Na aba Acesso, tocar na imagem mexe no mouse. Quem tiver a senha e acessar a sua rede também consegue.</small></span></label>
+    </div>
+    <form id="clima">
+      <h2><label for="cidade">Cidade do clima</label></h2>
+      <p id="cidade-atual"></p>
+      <div class="linha"><input id="cidade" autocomplete="off" placeholder="Buscar outra cidade"><button class="botao" type="submit">Buscar</button><button id="cidade-auto" class="botao" type="button">Usar localização automática</button></div>
+      <div id="cidades" class="cidades"></div>
+    </form>
+    <form id="trocar-senha">
+      <h2><label for="nova-senha">Nova senha</label></h2>
+      <p>Pelo menos 8 caracteres, com letras e números.</p>
+      <div class="linha"><input id="nova-senha" type="password" minlength="8" maxlength="64" autocomplete="new-password" autocapitalize="none" spellcheck="false" required><button id="ver-nova" class="botao" type="button" aria-pressed="false">Mostrar</button><button class="botao" type="submit">Trocar</button></div>
+    </form>
+  </section>
+</main>
+
+<dialog id="escolher" class="menu escolher" aria-labelledby="escolher-titulo">
+  <h2 id="escolher-titulo"></h2>
+  <input id="filtro" type="search" autocomplete="off" placeholder="Buscar no seu Mac" aria-label="Buscar app">
+  <div id="lista-apps" class="lista-apps"></div>
+  <div class="linha"><button id="so-site" class="botao" type="button">Usar um site</button><button id="fechar-escolher" class="botao" type="button">Cancelar</button></div>
+</dialog>
+<input id="arquivo" type="file" accept=".png,.svg,.webp,.jpg,.jpeg" hidden>
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+<script type="module" src="/editor.js"></script>
+</body>
+</html>

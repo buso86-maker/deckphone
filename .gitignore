@@ -1,0 +1,4 @@
+# Dados de quem usa: senha, sessões, agenda e token. Nunca vão para o GitHub.
+dados/
+node/
+.DS_Store
