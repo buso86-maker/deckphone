@@ -41,7 +41,7 @@ Pronto. Nas próximas vezes ele liga sozinho quando você entra no Mac. Para abr
 
 ![Cotação](imagens/cotacao.png)
 
-Tudo é editável no Mac: abas, botões, ícones, blocos, tamanhos, cores e a barra das abas, no estilo do Mac ou do Windows.
+Tudo é editável no Mac: abas, botões, ícones, blocos, tamanhos, cores e a barra das abas, no estilo do Mac ou do Windows. No celular, deslize o dedo para trocar de tela.
 
 ![Editor](imagens/editor.png)
 

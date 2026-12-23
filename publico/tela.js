@@ -39,11 +39,13 @@ export function ligarTela(sair) {
   const nomearTela = () => { $('cmd-tela').querySelector('span').textContent = `Tela ${monitor + 1}`; };
 
   /* ---- ampliar e arrastar ---- */
+  const prender = () => visor.toggleAttribute('data-preso', controlando || z > 1.05); // aí o dedo mexe na tela do Mac, em vez de folhear as abas
   function aplicar() {
     const l = visor.clientWidth, a = visor.clientHeight;
     z = Math.min(6, Math.max(1, z));
     px = Math.min(0, Math.max(l - l * z, px));
     py = Math.min(0, Math.max(a - a * z, py));
+    prender();
     img.style.transform = `translate(${px}px, ${py}px) scale(${z})`;
     $('cmd-zoom').querySelector('span').textContent = z > 1.05 ? 'Ver tudo' : 'Ampliar';
   }
@@ -132,7 +134,7 @@ export function ligarTela(sair) {
 
   /* ---- comandos ---- */
   function controlar(sim) {
-    controlando = sim;
+    controlando = sim; prender();
     visor.classList.toggle('controlando', sim);
     $('acesso').classList.toggle('controlando', sim);
     $('cmd-controle').setAttribute('aria-pressed', sim);

@@ -32,6 +32,7 @@ As abas ficam numa barra embaixo, escondida para a tela inteira ser da aba. Ela 
 - **Desempenho:** processador em destaque, internet (quanto entra e sai agora) e memória em segundo e, em miniatura, núcleos, disco e bateria. Atualiza a cada segundo. Toque num bloco para abrir a janela dele: quem está usando a memória, o processador, os núcleos, a internet, a energia ou o espaço em disco, com uma frase dizendo o que está acontecendo e um botão para fechar o app.
 - **Aplicativos:** os botões que abrem apps e sites. Você pode criar outras abas como esta no editor.
 - **Abertos:** os apps abertos no Mac. Toque no nome para trazer à frente, em Minimizar para tirar da tela ou em Fechar (pede confirmação). Minimizar esconde todas as janelas do app, como Command + H. Se houver algo não salvo, o próprio app pergunta no Mac. O Finder e o app que roda o servidor não podem ser fechados por aqui.
+- **Trocar de tela:** deslize o dedo para os lados, como na Tela de Início do celular, ou use a barra das abas. Na aba Acesso, deslizar só troca de tela quando a imagem não está ampliada nem com o controle ligado.
 - **Acesso:** a tela do Mac ocupa a aba toda. Um toque mostra a barra das abas e a central: trocar de tela, ampliar e controlar. Com dois dedos você amplia. Com o controle ligado, toque para clicar, dois toques para duplo clique e segure para o botão direito.
 
 ## Permissões do macOS para a aba Acesso

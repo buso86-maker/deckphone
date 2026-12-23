@@ -664,8 +664,8 @@ export { el, caixa, nos, svg, num, pct, barra, comGrafico, GB, maiuscula };
 const PAGINAS = { blocos: paginaBlocos, controles: paginaControles };
 export function criarPaginas(ajuda) {
   return Object.fromEntries(Object.entries(PAGINAS).map(([tipo, montar]) => {
-    let desmontar = null;
-    const parar = () => { desmontar?.(); desmontar = null; };
-    return [tipo, { ligar(aba, secao) { parar(); desmontar = montar(secao, aba, ajuda); }, parar }];
+    const montadas = new Map(); // ao folhear, duas abas ficam na tela ao mesmo tempo
+    const parar = (secao) => { for (const s of secao ? [secao] : [...montadas.keys()]) { const f = montadas.get(s); montadas.delete(s); f?.(); } };
+    return [tipo, { ligar(aba, secao) { parar(secao); montadas.set(secao, montar(secao, aba, ajuda)); }, parar }];
   }));
 }

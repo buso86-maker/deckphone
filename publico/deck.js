@@ -1,5 +1,6 @@
 import { ligarBarra, ligarRelogio } from '/barra.js';
 import { el, pedir, carregarIcones, montarCamadas, animarToque, iconeAba, COR_ABA, ligarSenha, avisar } from '/comum.js';
+import { ligarFolhear } from '/folhear.js';
 import { ligarAbertos } from '/abertos.js';
 import { ligarTela } from '/tela.js';
 import { criarPaginas, vigiarTimer } from '/paginas.js';
@@ -13,13 +14,33 @@ let biblioteca, versao, programa, modulos, emprestados, abas = [], aba = null, v
 
 function sair() { document.querySelector('.detalhe[open]')?.close(); versao = null; parar(); painel.hidden = true; entrada.hidden = false; }
 // Cada aba só trabalha enquanto está na tela, para poupar o Mac e a bateria.
-function parar() { for (const m of Object.values(modulos || {})) m.parar(); }
-function ligar() { if (!document.hidden && !painel.hidden && aba) modulos[aba.blocos ? 'blocos' : aba.tipo]?.ligar(aba, secao(aba)); }
+function parar() { folhas.encerrar(); for (const m of Object.values(modulos || {})) m.parar(); }
+function ligar(a = aba) { if (!document.hidden && !painel.hidden && a) modulos[a.blocos ? 'blocos' : a.tipo]?.ligar(a, secao(a)); }
+const pararSo = (a) => { for (const m of Object.values(modulos)) m.parar(secao(a)); };
 const secao = (a) => $('pag-' + a.id);
 
-function trocarAba(id) {
+// A lista de apps abertos e a tela do Mac existem uma vez só: se as duas abas usam, a vizinha só recebe no fim.
+const disputam = (a, b) => ['abertos', 'tela'].some((t) => [a, b].every((x) => x.blocos?.some((k) => k.tipo === t)));
+const vizinha = (passo) => abas[abas.indexOf(aba) + passo];
+const folhas = ligarFolhear({
+  painel, atual: () => secao(aba),
+  buscar(passo) {
+    const v = vizinha(passo);
+    if (!v) return null;
+    const s = secao(v);
+    s.classList.add('sem-chegar'); s.hidden = false;
+    if (!disputam(aba, v)) ligar(v);
+    return s;
+  },
+  desistir: (s) => pararSo(abas.find((a) => secao(a) === s)),
+  chegar(passo) { const v = vizinha(passo); navigator.vibrate?.(8); trocarAba(v.id, true); },
+});
+
+function trocarAba(id, folheou = false) {
   const nova = abas.find((a) => a.id === id) || abas[0];
-  parar();
+  const montada = folheou && !disputam(aba, nova);
+  if (montada) pararSo(aba); else parar();
+  if (!folheou) secao(nova).classList.remove('sem-chegar');
   aba = nova;
   for (const s of painel.querySelectorAll('.aba')) s.hidden = true;
   secao(nova).hidden = false;
@@ -28,7 +49,7 @@ function trocarAba(id) {
     $('aba-' + a.id).tabIndex = a === nova ? 0 : -1;
   }
   barra.escolheu();
-  ligar();
+  if (!montada) ligar();
 }
 function montarAbas() {
   $('abas').replaceChildren(...abas.map((a, i) => {
@@ -68,6 +89,7 @@ function prepararTecla(t, b) {
 }
 
 async function atualizar() {
+  if (folhas.mexendo()) return; // não refaz as abas embaixo do dedo
   let r;
   try {
     biblioteca ||= await carregarIcones();
@@ -80,7 +102,7 @@ async function atualizar() {
   if (!r.abas) return;
   if (programa && r.programa !== programa) return location.reload(); // o deck foi atualizado no Mac
   programa = r.programa;
-  if (r.versao === versao) return;
+  if (r.versao === versao || folhas.mexendo()) return;
   versao = r.versao;
   entrada.hidden = true;
   painel.hidden = false;
