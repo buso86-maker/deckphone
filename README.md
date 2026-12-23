@@ -27,18 +27,21 @@ Pronto. Nas próximas vezes ele liga sozinho quando você entra no Mac. Para abr
 
 | Aba | Para que serve |
 |---|---|
-| **Início** | Relógio, clima, agenda, o que está tocando, dólar e o que mais você quiser |
+| **Início** | Relógio, clima, agenda, o que está tocando, cotações e o que mais você quiser |
 | **Aplicativos** | Botões para abrir apps e sites |
-| **Controles** | Microfone, volume, captura de tela, Downloads e bloquear o Mac |
-| **Desempenho** | Processador, memória, internet, disco e bateria ao vivo |
-| **Agenda e Timer** | Seus próximos eventos e um timer que avisa no Mac e no celular |
+| **Controles** | Microfone, volume, captura de tela, Downloads, bloquear e acordar o Mac |
+| **Desempenho** | Processador, memória, internet, disco e bateria ao vivo; toque em cada um para ver os detalhes |
+| **Agenda e Timer** | Calendário e eventos do Google e da Apple, e um timer que avisa no Mac e no celular |
+| **Cotação** | Moedas, Bitcoin e bolsas num painel de mercado |
 | **Abertos** | Trazer para a frente, esconder ou fechar os apps abertos |
 | **Acesso** | Ver a tela do Mac e, se você permitir, clicar por ela |
-| **Internet, Dólar, GitHub e IA** | Conexão, cotação, contribuições e uso do Codex e do Claude Code |
+| **Internet, GitHub e IA** | Conexão, contribuições e uso do Codex e do Claude Code |
 
 ![Desempenho](imagens/desempenho.png)
 
-Tudo é editável no Mac: abas, botões, ícones, blocos e tamanhos.
+![Cotação](imagens/cotacao.png)
+
+Tudo é editável no Mac: abas, botões, ícones, blocos, tamanhos, cores e a barra das abas, no estilo do Mac ou do Windows.
 
 ![Editor](imagens/editor.png)
 
@@ -65,7 +68,7 @@ bash ~/Library/Application\ Support/DeckPhone/desinstalar.sh
 
 ## Ajudar
 
-Achou um problema ou teve uma ideia? Abra uma [issue](https://github.com/buso86-maker/deckphone/issues) com a versão do macOS, o modelo do celular e, se puder, um print sem dados pessoais. O código é Node.js puro, sem dependências: `servidor.js` (página, senha e configuração), `mac.js` e `servicos.js` (conversa com o macOS) e `publico/` (celular e editor).
+Achou um problema ou teve uma ideia? Abra uma [issue](https://github.com/buso86-maker/deckphone/issues) com a versão do macOS, o modelo do celular e, se puder, um print sem dados pessoais. O código é Node.js puro, sem dependências: `servidor.js` (página, senha e configuração), `mac.js`, `servicos.js` e `medidas.js` (conversa com o macOS) e `publico/` (celular e editor).
 
 *English: turns an old phone into a control panel for your Mac over Wi-Fi, with no phone app to install. The interface is in Brazilian Portuguese for now, and translations are welcome.*
 

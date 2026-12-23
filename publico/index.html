@@ -16,11 +16,13 @@
 </head>
 <body class="celular">
 <div id="painel" class="painel" hidden>
-  <nav class="trilho vidro-base">
-    <button id="energia" class="energia" aria-haspopup="dialog" aria-label="Desligar ou finalizar sessão"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg>Desligar</button>
-    <div id="abas" class="abas" role="tablist" aria-label="Abas">
-      <i class="marcador"></i>
-    </div>
+  <button id="puxador" class="puxador" aria-label="Mostrar ou esconder a barra das abas" aria-controls="trilho" aria-expanded="false"><i></i></button>
+  <nav id="trilho" class="trilho">
+    <span id="barra-nome" class="barra-nome" aria-hidden="true" hidden></span>
+    <div id="abas" class="abas" role="tablist" aria-label="Abas"></div>
+    <i class="divisa"></i>
+    <button id="energia" class="energia" aria-haspopup="dialog" aria-label="Desligar"><span class="peca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg></span></button>
+    <span id="barra-hora" class="barra-hora"></span>
   </nav>
 
 </div>
@@ -29,12 +31,14 @@
 
   <section id="acesso" class="acesso" hidden>
     <div id="visor" class="visor vidro-base"><img id="tela" alt="Tela do Mac" draggable="false" hidden><p id="visor-aviso">Carregando a tela…</p></div>
-    <div id="comandos" class="comandos">
-      <button id="cmd-tela" class="botao" hidden>Tela 1</button>
-      <button id="cmd-zoom" class="botao">Ampliar</button>
-      <button id="cmd-controle" class="botao" aria-pressed="false">Controlar</button>
-      <button id="cmd-subir" class="botao" aria-label="Rolar para cima" hidden>Subir</button>
-      <button id="cmd-descer" class="botao" aria-label="Rolar para baixo" hidden>Descer</button>
+    <button id="abrir-central" class="abrir-central" aria-label="Abrir a central" aria-controls="central"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h4V5M15 5v4h4M19 15h-4v4M9 19v-4H5"/></svg></button>
+    <div id="central" class="central" role="group" aria-label="Central da tela" hidden>
+      <button id="cmd-tela" class="opcao-central" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg><span>Tela 1</span></button>
+      <button id="cmd-zoom" class="opcao-central"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg><span>Ampliar</span></button>
+      <button id="cmd-controle" class="opcao-central" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg><span>Controlar</span></button>
+      <button id="cmd-subir" class="opcao-central" aria-label="Rolar para cima" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><span>Subir</span></button>
+      <button id="cmd-descer" class="opcao-central" aria-label="Rolar para baixo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Descer</span></button>
+      <button id="cmd-fechar" class="opcao-central fechar-central" aria-label="Fechar a central"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Fechar</span></button>
     </div>
   </section>
 </div>

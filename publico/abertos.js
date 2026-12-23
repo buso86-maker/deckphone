@@ -6,6 +6,8 @@ const ICONES = { 'com.anthropic.claudefordesktop': 'claude', 'com.openai.codex':
   'com.apple.Music': 'ri-music-2-fill', 'com.apple.Photos': 'ri-image-fill', 'com.microsoft.VSCode': 'ri-code-s-slash-line', 'com.microsoft.Excel': 'ri-file-excel-2-fill', 'com.microsoft.Word': 'ri-file-text-fill', 'com.microsoft.Powerpoint': 'ri-slideshow-3-fill',
   'com.spotify.client': 'spotify', 'net.whatsapp.WhatsApp': 'whatsapp', 'us.zoom.xos': 'zoom' };
 
+// Ícone de um app aberto, para os resumos pequenos.
+export const iconeAberto = (a, biblioteca) => { const id = ICONES[a.id] || Object.keys(biblioteca).find((k) => !k.startsWith('clima-') && biblioteca[k].nome.toLowerCase() === a.nome.toLowerCase()); return id ? desenharIcone(id, biblioteca) : letra(a.nome); };
 export function ligarAbertos(biblioteca, sair) {
   const caixa = document.getElementById('abertos');
   const cartoes = new Map(); // pid -> cartão

@@ -9,6 +9,7 @@ const crypto = require('node:crypto');
 const vm = require('node:vm');
 const mac = require('./mac.js');
 const servicos = require('./servicos.js');
+const medidas = require('./medidas.js');
 
 const PUBLICO = path.join(__dirname, 'publico');
 const DADOS = path.join(__dirname, 'dados');
@@ -20,7 +21,7 @@ const DIAS_SESSAO = 30;
 
 /* ---------- configuração ---------- */
 
-const ESQUEMA = 9;
+const ESQUEMA = 14;
 // Blocos de fábrica de cada aba. Todas podem ser mudadas no editor.
 const B = (...l) => l.map((x, i) => ({ id: `b${i + 1}`, tipo: x.slice(0, -1), tam: x.slice(-1) }));
 const PADRAO = {
@@ -28,6 +29,8 @@ const PADRAO = {
   porta: 4545,
   senha: null, // { sal, hash }: a senha em si nunca fica guardada
   cidade: null, // null = localização aproximada pela internet
+  cor: 'colorido', // cores do deck: vivas ou um tom calmo
+  barra: { estilo: 'mac', esconder: true }, // barra das abas no celular: Dock do Mac ou barra de tarefas do Windows
   controle: false, // tocar na tela do celular mexe no mouse do Mac (só o editor liga)
   agenda: { mac: false, links: [] }, // links: { id, nome, url } de calendários ICS
   github: '', // token só de leitura; nunca sai deste Mac, a não ser para o GitHub
@@ -35,7 +38,7 @@ const PADRAO = {
     { id: 'inicio', tipo: 'inicio', nome: 'Início', icone: 'casa', oculta: false, blocos: [
       { id: 'b1', tipo: 'relogio', tam: 'M' }, { id: 'b2', tipo: 'clima', tam: 'P' }, { id: 'b3', tipo: 'timer', tam: 'P' },
       { id: 'b4', tipo: 'agenda', tam: 'M' }, { id: 'b5', tipo: 'musica', tam: 'M' }, { id: 'b6', tipo: 'desempenho', tam: 'M' },
-      { id: 'b7', tipo: 'dolar', tam: 'M' },
+      { id: 'b7', tipo: 'cotacoes', tam: 'M', itens: ['usd', 'ibov'] },
     ] },
     { id: 'desempenho', tipo: 'desempenho', nome: 'Desempenho', icone: 'pulso', oculta: false, blocos: B('cpuG', 'redeG', 'memoriaP', 'nucleosP', 'discoP', 'bateriaP') },
     { id: 'aplicativos', tipo: 'apps', nome: 'Aplicativos', icone: 'grade', oculta: false, camadas: [
@@ -55,15 +58,15 @@ const PADRAO = {
         { id: 'finder', nome: 'Finder', app: 'Finder', url: '', icone: 'finder', estilo: 'branco' },
       ] },
     ] },
-    { id: 'controles', tipo: 'controles', nome: 'Controles', icone: 'ajustes', oculta: false, botoes: [...mac.CONTROLES] },
-    { id: 'agenda', tipo: 'agenda', nome: 'Agenda', icone: 'agenda', oculta: false, blocos: B('agendatodaT') },
-    { id: 'timer', tipo: 'timer', nome: 'Timer', icone: 'relogio', oculta: false, blocos: B('timeranelV', 'minutosV') },
+    { id: 'controles', tipo: 'controles', nome: 'Controles', icone: 'ajustes', oculta: false, botoes: [...mac.CONTROLES_FABRICA] },
+    { id: 'agenda', tipo: 'agenda', nome: 'Agenda', icone: 'agenda', oculta: false, blocos: B('calendarioG', 'agendatodaG') },
+    { id: 'timer', tipo: 'timer', nome: 'Timer', icone: 'relogio', oculta: false, blocos: B('timeranelG', 'minutosG') },
     { id: 'ia', tipo: 'ia', nome: 'IA', icone: 'ia', oculta: true, blocos: B('iahojeM', 'ialimitesM', 'iasemanaG', 'iamodelosG') },
-    { id: 'internet', tipo: 'internet', nome: 'Internet', icone: 'mundo', oculta: false, blocos: B('conexaoL', 'atrasoG', 'redeA', 'velocidadeA') },
-    { id: 'dolar', tipo: 'dolar', nome: 'Dólar', icone: 'dolar', oculta: false, blocos: B('dolarM', 'dolardiaM', 'dolarmesG', 'dolarcontasG') },
-    { id: 'abertos', tipo: 'abertos', nome: 'Abertos', icone: 'janelas', oculta: false, blocos: B('abertosT') },
-    { id: 'acesso', tipo: 'acesso', nome: 'Acesso', icone: 'laptop', oculta: false, blocos: B('telaT') },
-    { id: 'github', tipo: 'github', nome: 'GitHub', icone: 'quadrados', oculta: true, blocos: B('gitanoL', 'gitfatosG', 'gitreposG') },
+    { id: 'internet', tipo: 'internet', nome: 'Internet', icone: 'mundo', oculta: false, blocos: B('conexaoM', 'atrasoG', 'redeA', 'velocidadeA', 'internetM') },
+    { id: 'dolar', tipo: 'dolar', nome: 'Cotação', icone: 'dolar', oculta: false, blocos: B('mercadoG') },
+    { id: 'abertos', tipo: 'abertos', nome: 'Abertos', icone: 'janelas', oculta: false, blocos: B('abertosG', 'processosG') },
+    { id: 'acesso', tipo: 'acesso', nome: 'Acesso', icone: 'laptop', oculta: false, blocos: B('telaG') },
+    { id: 'github', tipo: 'github', nome: 'GitHub', icone: 'quadrados', oculta: true, blocos: B('gitanoM', 'gitfatosM', 'gitreposG') },
   ],
 };
 
@@ -115,9 +118,9 @@ if (lido.botoes) { // versões anteriores: guarda uma cópia e, se já tinha 9 b
   delete lido.camadas;
 }
 const DO_SISTEMA = PADRAO.abas.map((a) => a.tipo).filter((t) => t !== 'apps');
-const BLOCOS = ['relogio', 'clima', 'musica', 'som', 'desempenho', 'cpu', 'memoria', 'nucleos', 'disco', 'bateria', 'processos', 'ligado', 'rede', 'internet', 'conexao', 'atraso', 'velocidade', 'agenda', 'agendatoda', 'timer', 'timeranel', 'minutos',
-  'dolar', 'dolardia', 'dolarmes', 'dolarcontas', 'abertos', 'tela', 'github', 'gitano', 'gitfatos', 'gitrepos', 'ia', 'iahoje', 'ialimites', 'iasemana', 'iamodelos'];
-const CELULAS = { P: 1, M: 2, A: 2, G: 4, L: 4, V: 6, T: 12 };
+const BLOCOS = ['relogio', 'clima', 'musica', 'som', 'desempenho', 'cpu', 'memoria', 'nucleos', 'disco', 'bateria', 'processos', 'ligado', 'rede', 'internet', 'conexao', 'atraso', 'velocidade', 'calendario', 'agenda', 'agendatoda', 'timer', 'timeranel', 'minutos',
+  'mercado', 'cotacoes', 'dolar', 'dolardia', 'dolarmes', 'dolarcontas', 'abertos', 'tela', 'github', 'gitano', 'gitfatos', 'gitrepos', 'ia', 'iahoje', 'ialimites', 'iasemana', 'iamodelos'];
+const CELULAS = { P: 1, M: 2, A: 2, G: 4 };
 const NUMEROS = { timer: [1, 600], minutos: [8, 600], dolarcontas: [6, 1e6] }; // quantos números e o maior valor
 if (lido.abas && [4, 5].includes(lido.esquema)) {
   const { senha, ...copia } = lido;
@@ -148,6 +151,25 @@ if (lido.abas && [6, 7].includes(lido.esquema)) { // Dólar entra na barra e, se
   const ini = lido.abas.find((a) => a.tipo === 'inicio');
   if (ini?.blocos.map((b) => b.tipo + b.tam).join() === 'relogioG,climaP,timerP,agendaM,musicaM,desempenhoM') ini.blocos = [...ini.blocos.map((b) => (b.tam === 'G' ? { ...b, tam: 'M' } : b)), { id: `dolar${Date.now().toString(36)}`.slice(0, 16), tipo: 'dolar', tam: 'M' }];
 }
+if (lido.abas && lido.esquema < 10) for (const a of lido.abas) { // Dólar vira Cotação; o bloco de dólar do Início vira um de cotações
+  if (a.tipo === 'dolar' && a.nome === 'Dólar') a.nome = 'Cotação';
+  if (a.tipo === 'dolar' && a.blocos?.map((b) => b.tipo + b.tam).join() === 'dolarM,dolardiaM,dolarmesG,dolarcontasG') a.blocos = [{ id: novoId(), tipo: 'cotacoes', tam: 'T' }];
+  if (a.tipo === 'inicio') a.blocos = a.blocos.map((b) => (b.tipo === 'dolar' && !a.blocos.some((x) => x.tipo === 'cotacoes') ? { id: b.id, tipo: 'cotacoes', tam: b.tam, itens: b.tam === 'P' ? ['usd', 'eur', 'btc', 'ibov'] : ['usd', 'ibov'] } : b));
+}
+if (lido.abas && lido.esquema < 11) for (const a of lido.abas) { // só quatro tamanhos: pequeno, médio, alto e grande
+  if (!Array.isArray(a.blocos)) continue;
+  const p = PADRAO.abas.find((x) => x.tipo === a.tipo), velhos = { agenda: 'agendatodaT', timer: 'timeranelV,minutosV', internet: 'conexaoL,atrasoG,redeA,velocidadeA', dolar: 'cotacoesT', abertos: 'abertosT', acesso: 'telaT', github: 'gitanoL,gitfatosG,gitreposG' };
+  if (p?.blocos && velhos[a.tipo] === a.blocos.map((b) => b.tipo + b.tam).join()) { a.blocos = structuredClone(p.blocos).map((b) => ({ ...b, id: novoId() })); continue; }
+  a.blocos = a.blocos.map((b) => ({ ...b, tam: { L: 'M', V: 'G', T: 'G' }[b.tam] || b.tam }));
+}
+if (lido.abas && lido.esquema < 12) for (const a of lido.abas) { // Acordar entra ao lado de Bloquear
+  if (a.tipo !== 'controles' || !Array.isArray(a.botoes) || a.botoes.includes('acordar')) continue;
+  const i = a.botoes.indexOf('bloquear');
+  a.botoes.splice(i < 0 ? a.botoes.length : i + 1, 0, 'acordar');
+}
+if (lido.esquema < 14) lido.cor = 'colorido'; // as cores vivas voltam a ser o padrão
+if (lido.abas && lido.esquema < 13) for (const a of lido.abas) // a aba Cotação vira um painel de mercado só
+  if (a.tipo === 'dolar' && a.blocos?.length && a.blocos.every((b) => b.tipo === 'cotacoes')) a.blocos = [{ id: novoId(), tipo: 'mercado', tam: 'G' }];
 if (lido.abas) for (const p of PADRAO.abas) { // aba nova do sistema chega oculta, para a pessoa escolher no editor
   if (p.tipo !== 'apps' && !lido.abas.some((a) => a.tipo === p.tipo)) lido.abas.push({ ...structuredClone(p), id: lido.abas.some((a) => a.id === p.id) ? p.id + '2' : p.id, oculta: true });
 }
@@ -164,7 +186,20 @@ delete config.pin;
 gravarJson(ARQ_CONFIG, config);
 const sessoes = lerJson(ARQ_SESSOES, {}); // { hash do token: validade }
 
-const versao = () => hash(JSON.stringify([config.abas, config.controle])).slice(0, 12);
+// Conectar Google ou Apple: o Mac abre a tela de entrada da conta, e o deck passa a ler o Calendário do Mac.
+const CONTAS = {
+  google: ['x-apple.systempreferences:com.apple.Internet-Accounts-Settings.extension', 'No Mac, em Contas de Internet, clique em Google, entre na sua conta e deixe Calendários ligado.'],
+  apple: ['x-apple.systempreferences:com.apple.systempreferences.AppleIDSettings', 'No Mac, entre na sua Conta Apple, abra iCloud e deixe Calendário ligado.'],
+};
+async function conectarAgenda(conta) {
+  if (!Object.hasOwn(CONTAS, conta)) return { ok: false, mensagem: 'Conta inválida.' };
+  config.agenda.mac = true;
+  gravarJson(ARQ_CONFIG, config);
+  criadas.agenda.esquecer();
+  const ok = await mac.abrirSite(CONTAS[conta][0]);
+  return { ok: true, mensagem: ok ? CONTAS[conta][1] : 'Abra os Ajustes do Mac em Contas de Internet e entre na conta.' };
+}
+const versao = () => hash(JSON.stringify([config.abas, config.controle, config.barra, config.cor])).slice(0, 12);
 function hash(t) { return crypto.createHash('sha256').update(t).digest('hex'); }
 
 const todosBotoes = (abas) => abas.flatMap((a) => (a.camadas || []).flatMap((c) => c.botoes));
@@ -321,10 +356,14 @@ function validarAbas(lista) {
       }
       const ids = new Set(), tem = new Set(); // cada bloco aparece uma vez por aba
       const blocos = (Array.isArray(a.blocos) ? a.blocos : []).map((b) => {
-        if (!ID.test(String(b?.id)) || ids.has(b.id) || tem.has(b.tipo)) throw new Error(`Aba "${nome}": há um bloco repetido. Recarregue o editor.`);
+        if (!ID.test(String(b?.id)) || ids.has(b.id) || (tem.has(b.tipo) && b.tipo !== 'cotacoes')) throw new Error(`Aba "${nome}": há um bloco repetido. Recarregue o editor.`);
         ids.add(b.id); tem.add(b.tipo);
         if (!BLOCOS.includes(b.tipo) || !Object.hasOwn(CELULAS, b.tam)) throw new Error(`Aba "${nome}": há um bloco inválido.`);
         const r = { id: b.id, tipo: b.tipo, tam: b.tam }, n = NUMEROS[b.tipo];
+        if (['cotacoes', 'mercado'].includes(b.tipo) && b.itens !== undefined) {
+          if (!Array.isArray(b.itens) || !b.itens.length || b.itens.length > 16 || new Set(b.itens).size !== b.itens.length || !b.itens.every((x) => Object.hasOwn(servicos.COTACOES, x))) throw new Error(`Aba "${nome}": confira as cotações escolhidas.`);
+          r.itens = b.itens;
+        }
         if (n && b.numeros !== undefined) {
           if (!Array.isArray(b.numeros) || !b.numeros.length || b.numeros.length > n[0] || !b.numeros.every((x) => Number.isInteger(x) && x >= 1 && x <= n[1])) throw new Error(`Aba "${nome}": confira os números do bloco.`);
           r.numeros = b.numeros;
@@ -484,7 +523,7 @@ async function tratar(req, res) {
 
   if (req.method === 'GET') {
     if (rota === '/api/deck') return responder(res, 200, { versao: versao(), programa: programa(), abas: config.abas.filter((a) => !a.oculta).map(({ oculta, camadas, ...a }) => (
-      camadas ? { ...a, camadas: camadas.map((c) => ({ nome: c.nome, botoes: c.botoes.map(({ id, nome, icone, estilo }) => ({ id, nome, icone, estilo })) })) } : a)), controle: config.controle });
+      camadas ? { ...a, camadas: camadas.map((c) => ({ nome: c.nome, botoes: c.botoes.map(({ id, nome, icone, estilo }) => ({ id, nome, icone, estilo })) })) } : a)), controle: config.controle, barra: config.barra, cor: config.cor });
     if (rota === '/api/status') return responder(res, 200, await mac.desempenho(req.url.endsWith('?inicio')));
     if (rota === '/api/musica') return responder(res, 200, await servicos.lerMidia());
     if (rota === '/api/capa') {
@@ -493,11 +532,17 @@ async function tratar(req, res) {
     }
     if (rota === '/api/controles') { const s = await mac.lerSom(); return s ? responder(res, 200, s) : erro(res, 502, 'O Mac não informou o som'); }
     if (rota === '/api/agenda') return responder(res, 200, await criadas.agenda());
+    if (rota === '/api/cotacoes') return responder(res, 200, await servicos.lerCotacoes());
     if (rota === '/api/dolar') { const d = await servicos.lerDolar(); return d ? responder(res, 200, d) : erro(res, 503, 'Cotação indisponível'); }
     if (rota === '/api/timer') return responder(res, 200, servicos.lerTimer());
     if (rota === '/api/ia') return responder(res, 200, await servicos.lerIa());
     if (rota === '/api/internet') return responder(res, 200, await servicos.lerInternet());
     if (rota === '/api/github') return responder(res, 200, await criadas.github());
+    if (rota.startsWith('/api/detalhe/')) { // janelas da aba Desempenho
+      const qual = rota.slice(13);
+      if (!Object.hasOwn(medidas.JANELAS, qual)) return erro(res, 404, 'Janela desconhecida');
+      return responder(res, 200, { ...await medidas.JANELAS[qual](), ...(qual === 'rede' ? { internet: await servicos.lerInternet() } : {}) });
+    }
     if (rota === '/api/processos') return responder(res, 200, { lista: await mac.processos() });
     if (rota === '/api/abertos') {
       const apps = await mac.appsAbertos();
@@ -569,14 +614,20 @@ async function tratar(req, res) {
   if (rota === '/api/controles' && req.method === 'POST') {
     const { acao } = await lerCorpo(req, 1000);
     if (!mac.CONTROLES.includes(acao)) return erro(res, 400, 'Pedido inválido.');
-    const r = await mac.controlar(acao);
+    const MIDIA = { tocar: 'alternar', proxima: 'proxima', anterior: 'anterior' };
+    const r = MIDIA[acao] ? ((await servicos.comandarMidia(MIDIA[acao])) ? { ok: true, mensagem: { tocar: 'Tocar ou pausar', proxima: 'Próxima', anterior: 'Anterior' }[acao] } : { ok: false, mensagem: 'Nada tocando para controlar' }) : await mac.controlar(acao);
     if (!['menos', 'mais'].includes(acao)) console.log(`  ${new Date().toLocaleTimeString('pt-BR')}  ${r.ok ? '✓' : '✗'} ${r.mensagem}`);
     return responder(res, r.ok ? 200 : 502, r);
   }
   if (rota === '/api/timer' && req.method === 'POST') {
-    const { acao, minutos } = await lerCorpo(req, 1000);
-    if (!['iniciar', 'pausar', 'continuar', 'somar', 'parar'].includes(acao) || (acao === 'iniciar' && !(Number.isInteger(minutos) && minutos >= 1 && minutos <= 600))) return erro(res, 400, 'Pedido inválido.');
-    return responder(res, 200, { ok: true, ...servicos.comandarTimer(acao, minutos) });
+    const { acao, minutos, segundos } = await lerCorpo(req, 1000);
+    const tempo = acao === 'iniciar' && (Number.isInteger(segundos) ? segundos : Number.isInteger(minutos) && minutos <= 600 ? minutos * 60 : 0);
+    if (!['iniciar', 'pausar', 'continuar', 'somar', 'parar'].includes(acao) || (acao === 'iniciar' && !(tempo >= 1 && tempo < 86400))) return erro(res, 400, 'Pedido inválido.');
+    return responder(res, 200, { ok: true, ...servicos.comandarTimer(acao, tempo / 60) });
+  }
+  if (rota === '/api/agenda/conectar' && req.method === 'POST') {
+    const r = await conectarAgenda((await lerCorpo(req, 1000)).conta);
+    return responder(res, r.ok ? 200 : 400, r);
   }
   if (rota === '/api/internet' && req.method === 'POST') {
     servicos.testarVelocidade();
@@ -596,7 +647,7 @@ async function tratar(req, res) {
     if (!editorLiberado(req)) return erro(res, 401, 'Digite a senha');
     if (rota === '/api/editor' && req.method === 'GET') {
       mac.atualizarCatalogo(ICONES_APPS); // acha apps novos; a página busca de novo a cada poucos segundos
-      return responder(res, 200, { programa: programa(), abas: config.abas, padrao: Object.fromEntries(PADRAO.abas.filter((a) => a.blocos).map((a) => [a.tipo, a.blocos])), limites: LIMITES, cidade: config.cidade, controle: config.controle, fora: foraDeCasa(), inicio: mac.ligaNoInicio(), catalogo: mac.lerCatalogo(), agenda: { mac: config.agenda.mac, links: config.agenda.links.map(({ id, nome }) => ({ id, nome })) }, github: !!config.github, enderecos: enderecos() });
+      return responder(res, 200, { programa: programa(), abas: config.abas, padrao: Object.fromEntries(PADRAO.abas.filter((a) => a.blocos).map((a) => [a.tipo, a.blocos])), limites: LIMITES, cidade: config.cidade, controle: config.controle, barra: config.barra, cor: config.cor, fora: foraDeCasa(), inicio: mac.ligaNoInicio(), catalogo: mac.lerCatalogo(), agenda: { mac: config.agenda.mac, links: config.agenda.links.map(({ id, nome }) => ({ id, nome })) }, github: !!config.github, enderecos: enderecos() });
     }
     if (rota === '/api/editor' && req.method === 'POST') {
       const corpo = await lerCorpo(req);
@@ -633,8 +684,23 @@ async function tratar(req, res) {
       gravarJson(ARQ_CONFIG, config);
       return responder(res, 200, { ok: true, controle: config.controle });
     }
+    if (rota === '/api/editor/cor' && req.method === 'POST') {
+      const { cor } = await lerCorpo(req, 1000);
+      if (!['colorido', 'gelo', 'ambar', 'musgo', 'vinho', 'grafite'].includes(cor)) return erro(res, 400, 'Cor inválida.');
+      config.cor = cor;
+      gravarJson(ARQ_CONFIG, config);
+      return responder(res, 200, { ok: true, cor });
+    }
+    if (rota === '/api/editor/barra' && req.method === 'POST') {
+      const { estilo, esconder } = await lerCorpo(req, 1000);
+      if (!['mac', 'windows'].includes(estilo) || typeof esconder !== 'boolean') return erro(res, 400, 'Opção inválida.');
+      config.barra = { estilo, esconder };
+      gravarJson(ARQ_CONFIG, config);
+      return responder(res, 200, { ok: true, barra: config.barra });
+    }
     if (rota === '/api/editor/agenda' && req.method === 'POST') {
-      const { mac: doMac, url, nome, tirar } = await lerCorpo(req, 5000);
+      const { mac: doMac, url, nome, tirar, conta } = await lerCorpo(req, 5000);
+      if (conta) { const r = await conectarAgenda(conta); if (!r.ok) return erro(res, 400, r.mensagem); return responder(res, 200, { ...r, agenda: { mac: config.agenda.mac, links: config.agenda.links.map(({ id, nome: n }) => ({ id, nome: n })) } }); }
       if (typeof doMac === 'boolean') config.agenda.mac = doMac;
       else if (tirar) config.agenda.links = config.agenda.links.filter((l) => l.id !== tirar);
       else {
@@ -722,21 +788,24 @@ servidor.listen(config.porta, '0.0.0.0', () => {
     mostrarAcesso('Endereço atualizado');
     console.log('');
   }, 5000).unref();
-  const vigiar = () => mac.manterAcordado(!!enderecoTailscale());
+  const vigiar = () => mac.manterAcordado(true); // religa o caffeinate se ele cair
   vigiar();
   setInterval(vigiar, 60e3).unref();
   mostrarAcesso('DeckPhone ligado');
   const pedido = path.join(DADOS, 'diagnosticar');
   if (fs.existsSync(pedido)) {
     fs.rmSync(pedido, { force: true });
-    servicos.lerMidia().then(({ estado, capa, app }) => mac.diagnosticar({ estado, capa: !!capa, app })).then(async (d) => { const c = await servicos.lerDolar().catch(() => null); gravarJson(path.join(DADOS, 'diagnostico.json'), { ...d, dolar: c && { ...c, dias: c.dias.length } }); }).catch(() => {});
+    servicos.lerMidia().then(({ estado, capa, app }) => mac.diagnosticar({ estado, capa: !!capa, app })).then(async (d) => { const c = await servicos.lerDolar().catch(() => null), q = await servicos.lerCotacoes().catch((e) => ({ erro: e.message }));
+      const medir = async () => Object.fromEntries(await Promise.all(Object.entries(medidas.JANELAS).map(async ([k, f]) => [k, await f().catch((e) => ({ erro: e.message }))])));
+      await medir(); await new Promise((ok) => setTimeout(ok, 9000)); // a primeira volta só acorda as medições demoradas
+      const janelas = Object.fromEntries(Object.entries(await medir()).map(([k, { lista, ...v }]) => [k, { ...v, lista: lista && lista.slice(0, 4).map((x) => `${x.nome} ${Math.round(x.valor * 1000) / 1000}${x.icone ? ' ícone' : ''}${x.pid ? ' fecha' : ''}`) }])); gravarJson(path.join(DADOS, 'diagnostico.json'), { ...d, dolar: c && { ...c, dias: c.dias.length }, cotacoes: q.erro || Object.entries(q.itens).map(([k, v]) => `${k} ${v.valor} ${v.serie.length}`), falhasCotacoes: servicos.falhasCotacoes(), janelas }); }).catch(() => {});
   }
   console.log('\n  Deixe esta janela aberta. Para desligar: Control + C.\n');
 });
 
 // Quando o programa é atualizado, religa sozinho (quem chama de novo é o iniciar.command).
 if (process.env.DECK_RELIGA) {
-  for (const arq of [__filename, path.join(__dirname, 'mac.js'), path.join(__dirname, 'servicos.js')]) {
+  for (const arq of [__filename, path.join(__dirname, 'mac.js'), path.join(__dirname, 'servicos.js'), path.join(__dirname, 'medidas.js')]) {
     fs.watchFile(arq, { interval: 2000 }, () => setTimeout(() => {
       try { new vm.Script(`(function(){${fs.readFileSync(arq, 'utf8')}\n})`); } catch (e) { return console.error(`  Atualização ignorada, o arquivo tem um erro: ${e.message}`); }
       console.log('  Programa atualizado. Religando…');

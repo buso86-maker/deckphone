@@ -1,7 +1,8 @@
 import { pedir } from '/comum.js';
 
 // De onde vem cada informação e de quanto em quanto tempo buscar. Só busca o que está na tela.
-const FONTES = { status: 1000, clima: 60e3, agenda: 60e3, musica: 2000, timer: 2000, ia: 20e3, internet: 3000, controles: 3000, processos: 3000, github: 300e3, dolar: 60e3 };
+const FONTES = { status: 1000, clima: 60e3, agenda: 60e3, musica: 2000, timer: 2000, ia: 20e3, internet: 3000, controles: 3000, processos: 3000, github: 300e3, dolar: 60e3, cotacoes: 60e3, abertos: 5000,
+  'detalhe/cpu': 2500, 'detalhe/nucleos': 2500, 'detalhe/memoria': 3000, 'detalhe/disco': 2500, 'detalhe/bateria': 3000, 'detalhe/rede': 2500, 'detalhe/ligado': 10e3 };
 const vivas = {};
 let aoSair = () => {};
 export const quandoSair = (f) => { aoSair = f; };

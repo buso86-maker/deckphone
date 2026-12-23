@@ -42,24 +42,31 @@ export const ICONES_ABA = {
   mundo: ['Internet', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'], codigo: ['Código', 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'], pasta: ['Pasta', 'M3 6h6l2 3h10v10H3z'],  agenda: ['Agenda', 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5'], relogio: ['Relógio', 'M12 4a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 8v5l3 2M9 2h6'], ia: ['IA', 'M11 4l1.8 5.2L18 11l-5.2 1.8L11 18l-1.8-5.2L4 11l5.2-1.8zM18.5 15v6M15.5 18h6'], quadrados: ['Quadrados', 'M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4z'],
   dolar: ['Dinheiro', 'M12 3v18M16.5 8c-.8-1.5-2.4-2.3-4.5-2.3-2.6 0-4.5 1.2-4.5 3.1 0 4.5 9 1.9 9 6.4 0 1.9-1.9 3.1-4.5 3.1-2.1 0-3.8-.8-4.6-2.4'], ajustes: ['Controles', 'M5 4v6M5 14v6M3 10h4M12 4v2M12 10v10M10 10h4M19 4v9M19 17v3M17 13h4'], mensagem: ['Conversa', 'M4 5h16v11H11l-5 4v-4H4z'],
 };
+// Cor de cada ícone na barra das abas.
+export const COR_ABA = { casa: '#64a8ff', pulso: '#30d158', grade: '#0a84ff', janelas: '#7d7aff', laptop: '#bf5af2', estrela: '#ffd60a', trabalho: '#ac8e68', loja: '#ff9f0a', estudo: '#ff9f0a', musica: '#ff375f', video: '#bf5af2', jogo: '#30d158', mundo: '#64d2ff', codigo: '#30d158', pasta: '#0a84ff', agenda: '#ff453a', relogio: '#ff9f0a', ia: '#bf5af2', quadrados: '#30d158', dolar: '#ffa62b', ajustes: '#d1d1d6', mensagem: '#30d158' };
 export const iconeAba = (id) => desenho('', [(ICONES_ABA[id] || ICONES_ABA.grade)[1]]);
 
 // Blocos: nome, tamanhos aceitos (o primeiro é o sugerido), grupo no editor e ícone no editor.
 export const BLOCOS = {
-  relogio: ['Relógio', 'MPG', 'Geral', 'relogio'], clima: ['Clima', 'PM', 'Geral', 'estrela'], musica: ['Tocando agora', 'MG', 'Geral', 'musica'], som: ['Volume', 'M', 'Geral', 'musica'],
-  desempenho: ['Resumo do Mac', 'MG', 'Mac', 'pulso'], cpu: ['Processador', 'GMAP', 'Mac', 'pulso'], memoria: ['Memória', 'PMAG', 'Mac', 'pulso'], nucleos: ['Núcleos', 'PM', 'Mac', 'quadrados'], disco: ['Disco', 'PM', 'Mac', 'pasta'], bateria: ['Bateria', 'PM', 'Mac', 'estrela'], processos: ['Apps que mais usam', 'MAG', 'Mac', 'janelas'], ligado: ['Tempo ligado', 'P', 'Mac', 'laptop'],
-  rede: ['Velocidade em uso', 'GAM', 'Internet', 'mundo'], internet: ['Atraso agora', 'PM', 'Internet', 'mundo'], conexao: ['Conexão', 'LM', 'Internet', 'mundo'], atraso: ['Gráfico do atraso', 'GM', 'Internet', 'pulso'], velocidade: ['Teste de velocidade', 'AG', 'Internet', 'mundo'],
-  agenda: ['Próximo evento', 'MG', 'Agenda e timer', 'agenda'], agendatoda: ['Agenda completa', 'TVG', 'Agenda e timer', 'agenda'], timer: ['Timer pequeno', 'PM', 'Agenda e timer', 'relogio'], timeranel: ['Timer grande', 'VG', 'Agenda e timer', 'relogio'], minutos: ['Minutos do timer', 'VGM', 'Agenda e timer', 'quadrados'],
-  dolar: ['Dólar', 'MPG', 'Dólar', 'dolar'], dolardia: ['Máxima e mínima', 'MA', 'Dólar', 'dolar'], dolarmes: ['Gráfico do dólar', 'GMV', 'Dólar', 'pulso'], dolarcontas: ['Conversão do dólar', 'GA', 'Dólar', 'dolar'],
-  abertos: ['Apps abertos', 'TVG', 'Apps e tela', 'janelas'], tela: ['Tela do Mac', 'TV', 'Apps e tela', 'laptop'],
-  github: ['Contribuições', 'MG', 'GitHub', 'quadrados'], gitano: ['Ano no GitHub', 'L', 'GitHub', 'quadrados'], gitfatos: ['Números do GitHub', 'GM', 'GitHub', 'quadrados'], gitrepos: ['Repositórios', 'GM', 'GitHub', 'codigo'],
-  ia: ['Uso de IA', 'MG', 'IA', 'ia'], iahoje: ['IA hoje', 'MG', 'IA', 'ia'], ialimites: ['Limites da IA', 'MG', 'IA', 'ia'], iasemana: ['Semana da IA', 'GM', 'IA', 'pulso'], iamodelos: ['Modelos de IA', 'GM', 'IA', 'ia'],
+  relogio: ['Relógio', 'MPAG', 'Geral', 'relogio'], clima: ['Clima', 'PMAG', 'Geral', 'estrela'], musica: ['Tocando agora', 'MPAG', 'Geral', 'musica'], som: ['Volume', 'MPAG', 'Geral', 'musica'],
+  desempenho: ['Resumo do Mac', 'MPAG', 'Mac', 'pulso'], cpu: ['Processador', 'GPMA', 'Mac', 'pulso'], memoria: ['Memória', 'PMAG', 'Mac', 'pulso'], nucleos: ['Núcleos', 'PMAG', 'Mac', 'quadrados'], disco: ['Disco', 'PMAG', 'Mac', 'pasta'], bateria: ['Bateria', 'PMAG', 'Mac', 'estrela'], processos: ['Apps que mais usam', 'MPAG', 'Mac', 'janelas'], ligado: ['Tempo ligado', 'PMAG', 'Mac', 'laptop'],
+  rede: ['Velocidade em uso', 'GPMA', 'Internet', 'mundo'], internet: ['Atraso agora', 'PMAG', 'Internet', 'mundo'], conexao: ['Conexão', 'MPAG', 'Internet', 'mundo'], atraso: ['Gráfico do atraso', 'GPMA', 'Internet', 'pulso'], velocidade: ['Teste de velocidade', 'APMG', 'Internet', 'mundo'],
+  calendario: ['Calendário', 'GPMA', 'Agenda e timer', 'agenda'], agenda: ['Próximo evento', 'MPAG', 'Agenda e timer', 'agenda'], agendatoda: ['Compromissos', 'GPMA', 'Agenda e timer', 'agenda'], timer: ['Timer rápido', 'PMAG', 'Agenda e timer', 'relogio'], timeranel: ['Timer', 'GPMA', 'Agenda e timer', 'relogio'], minutos: ['Atalhos do timer', 'GPMA', 'Agenda e timer', 'quadrados'],
+  mercado: ['Painel de mercado', 'GPMA', 'Cotação', 'dolar'], cotacoes: ['Cotações', 'MPAG', 'Cotação', 'dolar'], dolar: ['Dólar', 'MPAG', 'Cotação', 'dolar'], dolardia: ['Máxima e mínima', 'MPAG', 'Cotação', 'dolar'], dolarmes: ['Gráfico do dólar', 'GPMA', 'Cotação', 'pulso'], dolarcontas: ['Conversão do dólar', 'GPMA', 'Cotação', 'dolar'],
+  abertos: ['Apps abertos', 'GPMA', 'Apps e tela', 'janelas'], tela: ['Tela do Mac', 'GPMA', 'Apps e tela', 'laptop'],
+  github: ['Contribuições', 'MPAG', 'GitHub', 'quadrados'], gitano: ['Ano no GitHub', 'MPAG', 'GitHub', 'quadrados'], gitfatos: ['Números do GitHub', 'GPMA', 'GitHub', 'quadrados'], gitrepos: ['Repositórios', 'GPMA', 'GitHub', 'codigo'],
+  ia: ['Uso de IA', 'MPAG', 'IA', 'ia'], iahoje: ['IA hoje', 'MPAG', 'IA', 'ia'], ialimites: ['Limites da IA', 'MPAG', 'IA', 'ia'], iasemana: ['Semana da IA', 'GPMA', 'IA', 'pulso'], iamodelos: ['Modelos de IA', 'GPMA', 'IA', 'ia'],
 };
 // Blocos com números que a pessoa escolhe: rótulo, valores de fábrica, quantos cabem e o maior valor.
+// Cotações que dá para escolher, na ordem de fábrica, e quantas cabem em cada tamanho de bloco.
+export const COTACOES = { usd: 'Dólar', eur: 'Euro', btc: 'Bitcoin', ibov: 'Ibovespa', ewz: 'EWZ (Brasil em dólar)', sp500: 'S&P 500', nasdaq: 'Nasdaq', dow: 'Dow Jones', ftse: 'FTSE 100 (Londres)', dax: 'DAX (Frankfurt)', cac: 'CAC 40 (Paris)', stoxx: 'Euro Stoxx 50', nikkei: 'Nikkei 225 (Tóquio)', hangseng: 'Hang Seng (Hong Kong)', xangai: 'Xangai (China)' };
+export const COTACOES_FABRICA = ['usd', 'eur', 'btc', 'ibov', 'ewz', 'sp500', 'nasdaq', 'dow', 'ftse', 'dax', 'cac', 'stoxx', 'nikkei', 'hangseng', 'xangai'];
+export const SIGLAS = { usd: 'USD', eur: 'EUR', btc: 'BTC', ibov: 'IBOV', ewz: 'EWZ', sp500: 'SPX', nasdaq: 'IXIC', dow: 'DJI', ftse: 'FTSE', dax: 'DAX', cac: 'CAC', stoxx: 'SX5E', nikkei: 'N225', hangseng: 'HSI', xangai: 'SSE' };
+export const CABEM = { P: 1, M: 2, A: 2, G: 6 };
 export const NUMEROS = { timer: ['Minutos do botão', [25], 1, 600], minutos: ['Minutos', [1, 5, 10, 15, 25, 45], 8, 600], dolarcontas: ['Valores em dólar', [10, 50, 100, 500], 6, 1e6] };
-export const TAMANHOS = { P: 'Pequeno', M: 'Médio', A: 'Alto', G: 'Grande', L: 'Largo', V: 'Meia tela', T: 'Tela inteira' };
-export const CELULAS = { P: 1, M: 2, A: 2, G: 4, L: 4, V: 6, T: 12 };
-const DEITADO = { P: [1, 1], M: [2, 1], A: [1, 2], G: [2, 2], L: [4, 1], V: [2, 3], T: [4, 3] }, EM_PE = { ...DEITADO, L: [2, 1], T: [2, 6] };
+export const TAMANHOS = { P: 'Pequeno', M: 'Médio', A: 'Alto', G: 'Grande' };
+export const CELULAS = { P: 1, M: 2, A: 2, G: 4 };
+const DEITADO = { P: [1, 1], M: [2, 1], A: [1, 2], G: [2, 2] }, EM_PE = DEITADO;
 // Aba Controles: nome e desenho (os de micro e mudo têm um segundo, para quando estão desligados).
 export const CONTROLES = {
   micro: ['Microfone', 'M11.9998 1C14.7612 1 16.9998 3.23858 16.9998 6V10C16.9998 12.7614 14.7612 15 11.9998 15C9.23833 15 6.99976 12.7614 6.99976 10V6C6.99976 3.23858 9.23833 1 11.9998 1ZM3.05469 11H5.07065C5.55588 14.3923 8.47329 17 11.9998 17C15.5262 17 18.4436 14.3923 18.9289 11H20.9448C20.4837 15.1716 17.1714 18.4839 12.9998 18.9451V23H10.9998V18.9451C6.82814 18.4839 3.51584 15.1716 3.05469 11Z', 'M16.4249 17.839C15.3929 18.4228 14.2341 18.8087 13.0002 18.9451V23H11.0002V18.9451C6.82854 18.4839 3.51623 15.1716 3.05509 11H5.07105C5.55627 14.3923 8.47368 17 12.0002 17C13.0503 17 14.0464 16.7688 14.9404 16.3544L13.3902 14.8042C12.9489 14.9317 12.4825 15 12.0002 15C9.23873 15 7.00016 12.7614 7.00016 10V8.41421L1.39355 2.80761L2.80777 1.3934L22.6068 21.1924L21.1925 22.6066L16.4249 17.839ZM19.3747 15.1604L17.9323 13.7179C18.4407 12.9084 18.788 11.9874 18.9293 11H20.9452C20.7754 12.5366 20.2187 13.9565 19.3747 15.1604ZM16.4658 12.2514L7.68575 3.47139C8.55427 1.99268 10.1613 1 12.0002 1C14.7616 1 17.0002 3.23858 17.0002 6V10C17.0002 10.8099 16.8076 11.5748 16.4658 12.2514Z'],
@@ -70,11 +77,25 @@ export const CONTROLES = {
   terminal: ['Terminal', 'M3 3H21C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3ZM12 15V17H18V15H12ZM8.41421 12L5.58579 14.8284L7 16.2426L11.2426 12L7 7.75736L5.58579 9.17157L8.41421 12Z'],
   downloads: ['Downloads', 'M12.4142 5H21C21.5523 5 22 5.44772 22 6V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H10.4142L12.4142 5ZM13 13V9H11V13H8L12 17L16 13H13Z'],
   bloquear: ['Bloquear', 'M19 10H20C20.5523 10 21 10.4477 21 11V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V11C3 10.4477 3.44772 10 4 10H5V9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9V10ZM17 10V9C17 6.23858 14.7614 4 12 4C9.23858 4 7 6.23858 7 9V10H17ZM11 14V18H13V14H11Z'],
+  tocar: ['Tocar ou pausar', 'M3 5v14l9-7zM14 5h3v14h-3zM19.5 5h3v14h-3z'],
+  anterior: ['Anterior', 'M19 5v14L9 12zM5 5h2.5v14H5z'],
+  proxima: ['Próxima', 'M5 5v14l10-7zM16.5 5H19v14h-2.5z'],
+  brilhomenos: ['Brilho −', 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM11 3h2v2.5h-2zM11 18.5h2V21h-2zM3 11h2.5v2H3zM18.5 11H21v2h-2.5z'],
+  brilhomais: ['Brilho +', 'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1z'],
+  missao: ['Mission Control', 'M2 4h9v7H2zM13 4h9v7h-9zM2 13h9v7H2zM13 13h9v7h-9z'],
+  mesa: ['Mostrar a Mesa', 'M2 4h20v13H2zM4 6v9h16V6zM8 19h8v2H8z'],
+  spotlight: ['Spotlight', 'M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14zM10 5a5 5 0 1 0 0 10 5 5 0 1 0 0-10zM14.6 16l1.4-1.4 5.7 5.7-1.4 1.4z'],
+  acordar: ['Acordar o Mac', 'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM11 1h2v3.5h-2zM11 19.5h2V23h-2zM1 11h3.5v2H1zM19.5 11H23v2h-3.5zM3.5 4.9l1.4-1.4 2.5 2.5L6 7.4zM16.6 18l1.4-1.4 2.5 2.5-1.4 1.4zM16.6 6l2.5-2.5 1.4 1.4L18 7.4zM3.5 19.1L6 16.6 7.4 18l-2.5 2.5z'],
+  apagar: ['Apagar a tela', 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'],
+  ajustes: ['Ajustes', 'M5 3h2v6h2v2H3V9h2zM5 13h2v8H5zM11 3h2v12h2v2H9v-2h2zM11 19h2v2h-2zM17 3h2v4h2v2h-6V7h2zM17 11h2v10h-2z'],
 };
+// Cor de cada controle, no tom do deck.
+export const COR_CONTROLE = { micro: '#ff9f0a', mudo: '#ff375f', menos: '#64d2ff', mais: '#0a84ff', captura: '#bf5af2', terminal: '#30d158', downloads: '#0a84ff', bloquear: '#ff453a', tocar: '#ff375f', anterior: '#ff6482', proxima: '#ff6482', brilhomenos: '#ffd60a', brilhomais: '#ffd60a', missao: '#5e5ce6', mesa: '#64d2ff', spotlight: '#0a84ff', apagar: '#5e5ce6', acordar: '#ffd60a', ajustes: '#98989d' };
 export function criarControle(id) {
-  const t = el('button', 'tecla controle'), vidro = el('span', 'vidro');
-  t.type = 'button'; t.dataset.controle = id;
-  vidro.append(el('span', 'onda'), desenho('icone', [CONTROLES[id][1]]), el('span', 'nome', CONTROLES[id][0]), el('small'));
+  const t = el('button', 'tecla controle colorida'), vidro = el('span', 'vidro'), azulejo = el('span', 'azulejo');
+  t.type = 'button'; t.dataset.controle = id; t.style.setProperty('--tom', COR_CONTROLE[id] || '#0a84ff');
+  azulejo.append(desenho('icone', [CONTROLES[id][1]]));
+  vidro.append(el('span', 'onda'), azulejo, el('span', 'nome', CONTROLES[id][0]), el('small'));
   t.append(el('span', 'luz'), vidro);
   return t;
 }
@@ -110,11 +131,37 @@ export function desenharIcone(id, biblioteca, estilo = 'branco', nome = '') {
   return img;
 }
 
+// Cor de cada ícone da biblioteca (a do app, quando ele tem uma); o resto ganha uma cor pelo nome.
+const COR_ICONE = { claude: '#e8825f', chatgpt: '#10a37f', gemini: '#8e75ff', googlechrome: '#4285f4', opera: '#ff1b2d', operagx: '#fa1e4e', 'ri-terminal-box-fill': '#30d158', 'ri-calculator-fill': '#ff9f0a', notas: '#ffd60a', finder: '#3a9bff', cursor: '#c7c7cc', obsidian: '#9b6cff', capcut: '#c7c7cc', spotify: '#1ed760', whatsapp: '#25d366', youtube: '#ff3040', netflix: '#e50914', discord: '#7983f5', telegram: '#29a9eb', instagram: '#e4405f', notion: '#c7c7cc', figma: '#f24e1e', github: '#c7c7cc', gmail: '#ea4335', zoom: '#2d8cff', 'ri-global-line': '#64d2ff', 'ri-folder-3-fill': '#3a9bff', 'ri-code-s-slash-line': '#bf5af2', 'ri-calendar-2-fill': '#ff453a', 'ri-mail-fill': '#3a9bff', 'ri-music-2-fill': '#ff375f', 'ri-film-fill': '#bf5af2', 'ri-image-fill': '#ffd60a', 'ri-gamepad-fill': '#30d158', 'ri-file-text-fill': '#3a9bff', 'ri-file-excel-2-fill': '#30d158', 'ri-slideshow-3-fill': '#ff9f0a', 'ri-settings-3-fill': '#98989d', 'ri-book-open-fill': '#ff9f0a' };
+const PALETA = ['#0a84ff', '#30d158', '#ff9f0a', '#bf5af2', '#ff375f', '#64d2ff', '#5e5ce6', '#ffd60a'];
+const corPeloNome = (t) => PALETA[[...(t || '?')].reduce((n, c) => (n * 31 + c.codePointAt(0)) >>> 0, 7) % PALETA.length];
+// Cor média de uma imagem de app, para a luz da tecla combinar com o ícone.
+function corDaImagem(img, aoAchar) {
+  const medir = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 24;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 24, 24);
+      const d = x.getImageData(0, 0, 24, 24).data; let r = 0, g = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3], mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+        if (a < 200 || mx - mn < 40 || mx < 60) continue; // ignora transparente, cinza e preto
+        r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+      }
+      if (n > 8) aoAchar(`rgb(${Math.round(r / n)} ${Math.round(g / n)} ${Math.round(b / n)})`);
+    } catch { /* fica a cor pelo nome */ }
+  };
+  if (img.complete && img.naturalWidth) medir(); else img.addEventListener('load', medir, { once: true });
+}
 export function criarTecla(b, biblioteca) {
-  const t = el('button', 'tecla');
+  const t = el('button', 'tecla colorida');
   t.type = 'button';
-  const vidro = el('span', 'vidro');
-  vidro.append(el('span', 'onda'), desenharIcone(b.icone, biblioteca, b.estilo, b.nome), el('span', 'nome', b.nome));
+  const vidro = el('span', 'vidro'), icone = desenharIcone(b.icone, biblioteca, b.estilo, b.nome), doApp = /^(arquivo|app):/.test(b.icone);
+  t.style.setProperty('--tom', COR_ICONE[b.icone] || corPeloNome(b.nome));
+  if (doApp && icone.tagName === 'IMG') corDaImagem(icone, (cor) => t.style.setProperty('--tom', cor));
+  // Ícones desenhados ficam num azulejo escuro, como os apps no modo escuro do Mac; os dos apps já têm o deles.
+  const lugar = doApp ? icone : el('span', 'azulejo');
+  if (!doApp) lugar.append(icone);
+  vidro.append(el('span', 'onda'), lugar, el('span', 'nome', b.nome));
   t.append(el('span', 'luz'), vidro);
   return t;
 }

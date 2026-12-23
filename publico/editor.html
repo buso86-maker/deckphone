@@ -29,8 +29,8 @@
 
   <div class="mesa">
     <div class="aparelho">
-      <div id="trilho" class="trilho-editor" role="group" aria-label="Abas"></div>
       <div id="palco" class="palco"></div>
+      <div id="trilho" class="trilho-editor" role="group" aria-label="Abas"></div>
     </div>
     <p class="dica">Clique para editar. Arraste abas, blocos e botões para mudar de lugar.</p>
     <div class="linha">
@@ -39,6 +39,21 @@
       <button id="nova-camada" class="botao" type="button">Nova camada</button>
     </div>
     <div id="ocultas" class="ocultas"></div>
+    <fieldset class="cores-deck">
+      <legend>Cores do deck</legend>
+      <label data-cor="colorido"><input type="radio" name="cor" value="colorido"><i></i>Colorido</label>
+      <label data-cor="gelo"><input type="radio" name="cor" value="gelo"><i></i>Azul gelo</label>
+      <label data-cor="ambar"><input type="radio" name="cor" value="ambar"><i></i>Âmbar</label>
+      <label data-cor="musgo"><input type="radio" name="cor" value="musgo"><i></i>Verde musgo</label>
+      <label data-cor="vinho"><input type="radio" name="cor" value="vinho"><i></i>Vinho</label>
+      <label data-cor="grafite"><input type="radio" name="cor" value="grafite"><i></i>Sem cor</label>
+    </fieldset>
+    <fieldset class="barra-opcoes">
+      <legend>Barra das abas no celular</legend>
+      <label class="estilo-barra"><input type="radio" name="barra" value="mac"><span class="amostra amostra-mac"><i></i><i></i><i></i><i></i><i></i></span><b>Como no Mac</b><small>Dock flutuante, com ícones que crescem sob o dedo</small></label>
+      <label class="estilo-barra"><input type="radio" name="barra" value="windows"><span class="amostra amostra-windows"><i></i><i></i><i></i><i></i><i></i></span><b>Como no Windows</b><small>Barra de tarefas de ponta a ponta, com a hora</small></label>
+      <label class="marcar"><input id="barra-esconder" type="checkbox"><span>Esconder sozinha<small>A tela inteira fica para a aba. A barra volta ao tocar num lugar vazio ou no traço de baixo.</small></span></label>
+    </fieldset>
   </div>
 
   <section id="ficha" class="ficha" aria-live="off"></section>

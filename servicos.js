@@ -75,7 +75,7 @@ if(st!==3)return JSON.stringify({negado:true});
 const l=$.EKEventStore.alloc.init,p=l.predicateForEventsWithStartDateEndDateCalendars($.NSDate.dateWithTimeIntervalSince1970(Number(a[0])),$.NSDate.dateWithTimeIntervalSince1970(Number(a[1])),$());
 const t=x=>{const v=ObjC.unwrap(x);return v===undefined||v===null?'':String(v)};
 const cor=c=>{try{const n=c.color.colorUsingColorSpace($.NSColorSpace.sRGBColorSpace),h=v=>Math.round(Number(v)*255).toString(16).padStart(2,'0');return '#'+h(n.redComponent)+h(n.greenComponent)+h(n.blueComponent)}catch(e){return ''}};
-return JSON.stringify({eventos:l.eventsMatchingPredicate(p).js.slice(0,200).map(e=>({titulo:t(e.title),local:t(e.location),agenda:t(e.calendar.title),cor:cor(e.calendar),inicio:Number(e.startDate.timeIntervalSince1970),fim:Number(e.endDate.timeIntervalSince1970),diaTodo:!!e.allDay}))})}`;
+return JSON.stringify({eventos:l.eventsMatchingPredicate(p).js.slice(0,500).map(e=>({titulo:t(e.title),local:t(e.location),agenda:t(e.calendar.title),cor:cor(e.calendar),inicio:Number(e.startDate.timeIntervalSince1970),fim:Number(e.endDate.timeIntervalSince1970),diaTodo:!!e.allDay}))})}`;
 
 // Hora local de um fuso -> instante, sem bibliotecas.
 function instante(a, m, d, h, mi, s, fuso) {
@@ -173,7 +173,8 @@ const CORES = ['#0a84ff', '#30d158', '#ff9f0a', '#bf5af2', '#ff453a', '#64d2ff']
 function criarAgenda(config) {
   const ler = comMemoria(5 * 60e3, async () => {
     const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
-    const de = hoje.getTime(), ate = de + 14 * DIA, avisos = [];
+    const comeco = new Date(hoje.getFullYear(), hoje.getMonth(), 1); comeco.setDate(1 - comeco.getDay()); // o calendário mostra o mês inteiro
+    const de = comeco.getTime(), ate = Math.max(de + 42 * DIA, hoje.getTime() + 62 * DIA), avisos = [];
     let eventos = [];
     if (config.agenda.mac) {
       const r = await mac.jxa('Agenda', S_AGENDA, [de / 1000, ate / 1000], 45000);
@@ -189,7 +190,7 @@ function criarAgenda(config) {
     }));
     const vistos = new Set();
     eventos = eventos.filter((e) => { const k = `${e.titulo}|${e.inicio}|${e.fim}`; return !vistos.has(k) && vistos.add(k); }).sort((x, y) => x.inicio - y.inicio || x.fim - y.fim);
-    return { eventos: eventos.slice(0, 60), avisos, configurada: config.agenda.mac || config.agenda.links.length > 0 };
+    return { eventos: eventos.slice(0, 400), avisos, configurada: config.agenda.mac || config.agenda.links.length > 0 };
   });
   return ler;
 }
@@ -216,7 +217,7 @@ function armar() {
   }, timer.fim - Date.now());
 }
 function comandarTimer(acao, minutos) {
-  if (acao === 'iniciar') Object.assign(timer, { total: minutos * 6e4, fim: Date.now() + minutos * 6e4, resta: 0, tocou: 0 });
+  if (acao === 'iniciar') Object.assign(timer, { total: Math.round(minutos * 6e4), fim: Date.now() + Math.round(minutos * 6e4), resta: 0, tocou: 0 });
   else if (acao === 'pausar' && timer.fim) Object.assign(timer, { resta: Math.max(1, timer.fim - Date.now()), fim: 0 });
   else if (acao === 'continuar' && timer.resta) Object.assign(timer, { fim: Date.now() + timer.resta, resta: 0 });
   else if (acao === 'somar' && (timer.fim || timer.resta)) { timer.total += 6e4; if (timer.fim) timer.fim += 6e4; else timer.resta += 6e4; }
@@ -408,4 +409,69 @@ const lerDolar = comMemoria(2 * 60e3, async () => {
   return dolarBom; // sem internet, fica o último valor, com o horário dele
 });
 
-module.exports = { lerDolar, lerMidia, comandarMidia, COMANDOS_MIDIA, lerCapa: () => capa, criarAgenda, testarLink, lerIcs, lerTimer, comandarTimer, lerIa, vigiarInternet, lerInternet, testarVelocidade, criarGithub, consultarGithub, SCRIPTS: { S_MIDIA, S_MIDIA_CMD, S_AGENDA } };
+/* ---------- cotações ---------- */
+
+// id: [nome, onde, símbolo no Yahoo Finance, tipo]. Moedas em reais; bolsas em pontos.
+const COTACOES = {
+  usd: ['Dólar', 'Comercial', 'USDBRL=X', 'moeda'], eur: ['Euro', 'Comercial', 'EURBRL=X', 'moeda'], btc: ['Bitcoin', 'Em reais', 'BTC-BRL', 'cripto'],
+  ibov: ['Ibovespa', 'São Paulo', '^BVSP', 'bolsa'], ewz: ['Brasil em dólar', 'EWZ, Nova York', 'EWZ', 'dolar'], sp500: ['S&P 500', 'Nova York', '^GSPC', 'bolsa'], nasdaq: ['Nasdaq', 'Nova York', '^IXIC', 'bolsa'], dow: ['Dow Jones', 'Nova York', '^DJI', 'bolsa'],
+  ftse: ['FTSE 100', 'Londres', '^FTSE', 'bolsa'], dax: ['DAX', 'Frankfurt', '^GDAXI', 'bolsa'], cac: ['CAC 40', 'Paris', '^FCHI', 'bolsa'], stoxx: ['Euro Stoxx 50', 'Europa', '^STOXX50E', 'bolsa'],
+  nikkei: ['Nikkei 225', 'Tóquio', '^N225', 'bolsa'], hangseng: ['Hang Seng', 'Hong Kong', '^HSI', 'bolsa'], xangai: ['Xangai', 'China', '000001.SS', 'bolsa'],
+};
+const RESERVA = { usd: 'USD-BRL', eur: 'EUR-BRL', btc: 'BTC-BRL' }; // AwesomeAPI, se o Yahoo falhar
+const AGENTE = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15' };
+const ultimas = {}; // sem internet, fica o último valor, com o horário dele
+const falhas = {}; // último erro de cada cotação, para o diagnóstico
+// O Yahoo recusa (429) o Node e o curl, mas aceita a rede do próprio macOS (nscurl, a mesma do Safari).
+function lerGrafico(id, r) {
+  const x = r?.chart?.result?.[0], m = x?.meta;
+  if (!(m?.regularMarketPrice > 0)) throw new Error('resposta inesperada');
+  const antes = m.chartPreviousClose || m.previousClose, p = m.currentTradingPeriod?.regular, agora = Date.now() / 1000;
+  const fechou = (x.indicators?.quote?.[0]?.close || []).filter((v) => v > 0), passo = Math.max(1, Math.ceil(fechou.length / 40));
+  return {
+    valor: m.regularMarketPrice, anterior: antes || null, maxima: m.regularMarketDayHigh || null, minima: m.regularMarketDayLow || null, variacao: antes ? (m.regularMarketPrice / antes - 1) * 100 : 0, em: m.regularMarketTime * 1000,
+    aberto: COTACOES[id][3] === 'cripto' || (p ? agora >= p.start && agora < p.end : null), serie: fechou.filter((_, i) => i % passo === 0 || i === fechou.length - 1),
+  };
+}
+async function yahooNativo(sim) {
+  let ultimo = 'sem resposta';
+  for (const host of ['query1', 'query2']) {
+    const r = await mac.baixarNativo(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sim)}?range=1d&interval=15m`, { 'User-Agent': AGENTE['User-Agent'], Accept: 'application/json' });
+    if (r.ok && r.saida.includes('"chart"')) return JSON.parse(r.saida);
+    ultimo = (r.saida || r.falha || 'sem resposta').trim().slice(-160);
+  }
+  throw new Error(`nscurl: ${ultimo}`);
+}
+async function cotarYahoo(ids) { // devolve { id: valor | Error }, poucos pedidos de cada vez
+  const fora = {};
+  for (let i = 0; i < ids.length; i += 4) {
+    await Promise.all(ids.slice(i, i + 4).map(async (id) => {
+      try { fora[id] = lerGrafico(id, await yahooNativo(COTACOES[id][2])); } catch (e) { fora[id] = e; }
+    }));
+  }
+  if (ids.includes('btc') && fora.btc instanceof Error && fora.usd?.anterior) { // o Yahoo nem sempre tem o Bitcoin em reais: usa em dólar e converte
+    try {
+      const b = lerGrafico('btc', await yahooNativo('BTC-USD')), hoje = fora.usd.valor, ontem = fora.usd.anterior;
+      const anterior = b.anterior && b.anterior * ontem;
+      fora.btc = { ...b, valor: b.valor * hoje, anterior, maxima: b.maxima && b.maxima * hoje, minima: b.minima && b.minima * hoje, variacao: anterior ? (b.valor * hoje / anterior - 1) * 100 : 0, serie: b.serie.map((v) => v * hoje) };
+    } catch { /* fica a reserva */ }
+  }
+  return fora;
+}
+async function cotarReserva() {
+  const r = await (await baixar(`https://economia.awesomeapi.com.br/json/last/${Object.values(RESERVA).join(',')}`)).json(), l = {};
+  for (const [id, par] of Object.entries(RESERVA)) { const d = r[par.replace('-', '')]; if (Number(d?.bid) > 0) l[id] = { valor: Number(d.bid), variacao: Number(d.pctChange), em: Number(d.timestamp) * 1000, aberto: null, serie: [] }; }
+  return l;
+}
+const lerCotacoes = comMemoria(60e3, async () => {
+  const ids = Object.keys(COTACOES), y = await cotarYahoo(ids), r = ids.map((id) => (y[id] instanceof Error ? { status: 'rejected', reason: y[id] } : { status: 'fulfilled', value: y[id] }));
+  ids.forEach((id, i) => { if (r[i].status === 'rejected') falhas[id] = r[i].reason?.message; else delete falhas[id]; });
+  let reserva = null;
+  for (const [i, id] of ids.entries()) {
+    if (r[i].status === 'fulfilled') { ultimas[id] = r[i].value; continue; }
+    if (RESERVA[id]) { reserva ||= await cotarReserva().catch(() => ({})); if (reserva[id]) ultimas[id] = reserva[id]; }
+  }
+  return { itens: Object.fromEntries(ids.filter((id) => ultimas[id]).map((id) => [id, { nome: COTACOES[id][0], onde: COTACOES[id][1], tipo: COTACOES[id][3], ...ultimas[id] }])) };
+});
+
+module.exports = { COTACOES, lerCotacoes, falhasCotacoes: () => ({ ...falhas }), lerDolar, lerMidia, comandarMidia, COMANDOS_MIDIA, lerCapa: () => capa, criarAgenda, testarLink, lerIcs, lerTimer, comandarTimer, lerIa, vigiarInternet, lerInternet, testarVelocidade, criarGithub, consultarGithub, SCRIPTS: { S_MIDIA, S_MIDIA_CMD, S_AGENDA } };

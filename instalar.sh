@@ -34,7 +34,7 @@ principal() {
   # A pasta dados, com a sua senha e os seus botões, nunca é tocada.
   local f
   for f in publico extras licencas; do rm -rf "${BASE:?}/$f"; cp -R "$origem/$f" "$BASE/$f"; done
-  for f in mac.js servicos.js servidor.js iniciar.command desinstalar.sh GUIA.md LICENSE; do cp "$origem/$f" "$BASE/$f"; done
+  for f in mac.js servicos.js medidas.js servidor.js iniciar.command desinstalar.sh GUIA.md LICENSE; do cp "$origem/$f" "$BASE/$f"; done
   chmod +x "$BASE/iniciar.command" "$BASE/desinstalar.sh"
 
   rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

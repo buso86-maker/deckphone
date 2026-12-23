@@ -1,4 +1,4 @@
-import { el, pedir, carregarIcones, montarCamadas, desenharIcone, letra, iconeAba, ICONES_ABA, BLOCOS, NUMEROS, TAMANHOS, CELULAS, CONTROLES, criarControle, encaixar, ligarSenha, alternarVisao, avisar } from '/comum.js';
+import { el, pedir, carregarIcones, montarCamadas, desenharIcone, letra, iconeAba, ICONES_ABA, BLOCOS, NUMEROS, COTACOES, COTACOES_FABRICA, CABEM, TAMANHOS, CELULAS, CONTROLES, criarControle, encaixar, ligarSenha, alternarVisao, avisar } from '/comum.js';
 
 const $ = (id) => document.getElementById(id);
 const DESLIGADO = { mensagem: 'O servidor está desligado' };
@@ -30,6 +30,7 @@ async function carregar() {
   salvos = JSON.stringify(abas);
   abaId = (visiveis()[0] || abas[0]).id;
   $('controle').checked = r.controle;
+  mostrarBarra(r.barra); mostrarCor(r.cor);
   $('inicio').checked = r.inicio;
   $('endereco').textContent = r.enderecos[0];
   mostrarCidade(r.cidade);
@@ -62,11 +63,11 @@ addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLow
 
 function pintar() { pintarPrevia(); pintarFicha(); }
 function pintarPrevia() {
-  $('trilho').classList.toggle('rola', visiveis().length > 7);
-  const rolado = $('trilho').scrollTop;
+  $('trilho').classList.toggle('rola', visiveis().length > 9);
+  const rolado = $('trilho').scrollLeft;
   $('trilho').replaceChildren(...visiveis().map(criarAba));
-  $('trilho').scrollTop = rolado;
-  $('trilho').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
+  $('trilho').scrollLeft = rolado;
+  $('trilho').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const ocultas = abas.filter((a) => a.oculta);
   $('ocultas').replaceChildren(...(ocultas.length ? ['Abas ocultas:', ...ocultas.map((a) => {
     const b = el('button', 'botao', a.nome);
@@ -210,12 +211,12 @@ function adicionarBloco(a, tipo) {
 function fichaBloco(a, b) {
   const i = a.blocos.indexOf(b), trocar = (d) => { const n = [...a.blocos]; [n[i], n[i + d]] = [n[i + d], n[i]]; if (!cabe(n)) return avisar('Nessa posição os blocos não se encaixam', false); a.blocos = n; pintar(); };
   const s = el('select');
-  for (const t of [...BLOCOS[b.tipo][1]].sort((x, y) => CELULAS[x] - CELULAS[y])) { const o = new Option(TAMANHOS[t], t); o.disabled = t !== b.tam && !cabe(a.blocos.map((x) => (x === b ? { ...b, tam: t } : x))); if (o.disabled) o.textContent += ' (não cabe)'; s.append(o); }
+  for (const t of [...'PMAG'].filter((x) => BLOCOS[b.tipo][1].includes(x))) { const o = new Option(TAMANHOS[t], t); o.disabled = t !== b.tam && !cabe(a.blocos.map((x) => (x === b ? { ...b, tam: t } : x))); if (o.disabled) o.textContent += ' (não cabe)'; s.append(o); }
   s.value = b.tam;
   s.onchange = () => { b.tam = s.value; pintar(); };
   const antes = botao('Mover para antes', () => trocar(-1)), depois = botao('Mover para depois', () => trocar(1));
   antes.disabled = !i; depois.disabled = i === a.blocos.length - 1;
-  const nos = [el('h2', '', `Bloco ${BLOCOS[b.tipo][0]}`), campo('Tamanho', s)];
+  const nos = [el('h2', '', `Bloco ${BLOCOS[b.tipo][0]}`), campo('Tamanho', s), el('small', 'dica-tamanho', a.blocos.length === 1 ? 'Sozinho na aba, o bloco ocupa a tela toda do celular.' : 'Pequeno, médio, alto ou grande. Poucos blocos esticam para ocupar a aba.')];
   if (NUMEROS[b.tipo]) {
     const [rotulo, fabrica, quantos, maior] = NUMEROS[b.tipo], n = el('input'), dica = el('small', '', quantos === 1 ? `Um número de 1 a ${maior}.` : `Até ${quantos} números de 1 a ${maior.toLocaleString('pt-BR')}, separados por vírgula.`);
     n.value = (b.numeros || fabrica).join(', '); n.inputMode = 'numeric'; n.autocomplete = 'off';
@@ -226,14 +227,31 @@ function fichaBloco(a, b) {
     };
     const c = campo(rotulo, n); c.append(dica); nos.push(c);
   }
+  if (['cotacoes', 'mercado'].includes(b.tipo)) nos.push(fichaCotacoes(b));
   nos.push(linha(antes, depois), linha(botao('Tirar bloco', () => { a.blocos.splice(i, 1); blocoId = null; pintar(); }, 'perigo'), botao('Voltar para a aba', () => { blocoId = null; pintar(); })));
   return nos;
+}
+function fichaCotacoes(b) {
+  const lista = b.itens || [...COTACOES_FABRICA], d = el('div', 'campo-ficha'), cabem = CABEM[b.tam];
+  const mudar = (l) => { if (!l.length) return avisar('Deixe pelo menos uma cotação', false); b.itens = l; pintar(); };
+  d.append(el('span', '', 'Cotações'), ...[...lista, ...Object.keys(COTACOES).filter((id) => !lista.includes(id))].map((id) => {
+    const i = lista.indexOf(id), l = el('div', 'camada-ficha'), r = el('label', 'marcar'), m = el('input');
+    m.type = 'checkbox'; m.checked = i >= 0;
+    m.onchange = () => mudar(m.checked ? [...lista, id] : lista.filter((x) => x !== id));
+    r.append(m, el('span', '', COTACOES[id]));
+    const subir = botao('↑', () => { const n = [...lista]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; mudar(n); }), descer = botao('↓', () => { const n = [...lista]; [n[i], n[i + 1]] = [n[i + 1], n[i]]; mudar(n); });
+    subir.disabled = i < 1; descer.disabled = i < 0 || i === lista.length - 1;
+    subir.setAttribute('aria-label', `Subir ${COTACOES[id]}`); descer.setAttribute('aria-label', `Descer ${COTACOES[id]}`);
+    l.append(r, subir, descer);
+    return l;
+  }), el('small', '', b.tipo === 'mercado' ? (b.tam === 'G' ? 'Todas aparecem na tabela, nesta ordem. No celular, toque numa linha para ver o gráfico dela.' : 'Neste tamanho aparecem só as primeiras da lista.') : lista.length > cabem ? `Neste tamanho ${cabem === 1 ? 'cabe 1' : `cabem ${cabem}`} por vez. As outras aparecem em seguida, trocando a cada 6 segundos.` : `Neste tamanho ${cabem === 1 ? 'cabe 1' : `cabem ${cabem}`} por vez.`));
+  return d;
 }
 function novosBlocos(a) {
   const d = el('div', 'campo-ficha novos-blocos'), grupos = new Map();
   for (const [tipo, [nome, , grupo]] of Object.entries(BLOCOS)) {
     const b = botao(nome, () => adicionarBloco(a, tipo));
-    b.disabled = a.blocos.some((x) => x.tipo === tipo) || !planejar(a, tipo);
+    b.disabled = (tipo !== 'cotacoes' && a.blocos.some((x) => x.tipo === tipo)) || !planejar(a, tipo);
     if (!grupos.has(grupo)) grupos.set(grupo, []);
     grupos.get(grupo).push(b);
   }
@@ -241,7 +259,7 @@ function novosBlocos(a) {
     el('small', '', 'Para abrir espaço, os blocos maiores diminuem sozinhos. Se um botão estiver apagado, o bloco já está na aba ou não cabe.'));
   return d;
 }
-const blocosOriginais = (a) => JSON.stringify(a.blocos.map((b) => [b.tipo, b.tam, b.numeros])) === JSON.stringify(padrao[a.tipo].map((b) => [b.tipo, b.tam, b.numeros]));
+const blocosOriginais = (a) => JSON.stringify(a.blocos.map((b) => [b.tipo, b.tam, b.numeros, b.itens])) === JSON.stringify(padrao[a.tipo].map((b) => [b.tipo, b.tam, b.numeros, b.itens]));
 
 /* ---------- ligar agenda e GitHub ---------- */
 
@@ -257,6 +275,8 @@ function fichaAgenda() {
   m.onchange = async () => { if (await mudar({ mac: m.checked })) avisar(agenda.mac ? 'Ligado. Se o Mac pedir acesso ao Calendário, permita' : 'Calendário do Mac desligado'); else m.checked = agenda.mac; };
   const t = el('span', '', 'Usar o Calendário do Mac'); t.append(el('small', '', 'Mostra todas as agendas que já aparecem no app Calendário: iCloud, Google ou Outlook.'));
   rot.append(m, t);
+  const contas = el('div', 'campo-ficha'), entrar = (conta, nome) => botao(nome, async () => { const r = await pedir('/api/editor/agenda', { conta }).catch(() => DESLIGADO); if (!r.ok) return avisar(r.mensagem, false); agenda = r.agenda; pintarFicha(); avisar(r.mensagem); });
+  contas.append(el('span', '', 'Entrar numa conta'), linha(entrar('google', 'Entrar com Google'), entrar('apple', 'Entrar com Apple')), el('small', '', 'Abre nos Ajustes do Mac a tela de entrada da conta. Depois de entrar, deixe Calendários ligado: a agenda aparece no celular.'));
   const lista = el('div', 'campo-ficha');
   lista.append(el('span', '', 'Ou por link'), ...agenda.links.map((l) => { const d = el('div', 'link-agenda'); d.append(el('span', '', l.nome), botao('Tirar', () => mudar({ tirar: l.id }), 'perigo')); return d; }));
   const f = el('form', 'campo-ficha'), url = el('input'), nome = el('input'), ok = el('button', 'botao', 'Adicionar agenda');
@@ -264,7 +284,7 @@ function fichaAgenda() {
   nome.placeholder = 'Nome (opcional)'; nome.setAttribute('aria-label', 'Nome da agenda'); nome.maxLength = 40; nome.autocomplete = 'off';
   f.append(url, nome, linha(ok), el('small', '', 'Google Agenda, no computador: Configurações, clique na sua agenda, Integrar agenda, e copie o Endereço secreto no formato iCal. Esse link dá acesso à agenda, então não compartilhe.'));
   f.onsubmit = async (e) => { e.preventDefault(); ok.disabled = true; ok.textContent = 'Conferindo…'; if (await mudar({ url: url.value, nome: nome.value })) avisar('Agenda adicionada'); else { ok.disabled = false; ok.textContent = 'Adicionar agenda'; } };
-  return [rot, lista, f];
+  return [contas, rot, lista, f];
 }
 function fichaGithub(a) {
   const f = el('form', 'campo-ficha'), t = el('input'), ok = el('button', 'botao', temGithub ? 'Trocar' : 'Conectar');
@@ -289,14 +309,14 @@ function arrastavel(no, dados) {
   no.ondragend = () => { arrastado = null; no.classList.remove('arrastando'); };
 }
 const MARCAS = ['antes', 'depois', 'acima', 'abaixo', 'alvo'];
-function alvo(no, aceita, soltar, vertical) {
-  const metade = (e) => { const r = no.getBoundingClientRect(); return vertical ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2; };
+function alvo(no, aceita, soltar, ehAba) {
+  const metade = (e) => { const r = no.getBoundingClientRect(); return e.clientX > r.left + r.width / 2; };
   no.ondragover = (e) => {
     if (!arrastado || !aceita(arrastado)) return;
     e.preventDefault();
     no.classList.remove(...MARCAS);
-    const entreItens = !no.classList.contains('somar') && !(vertical && arrastado.tipo === 'botao');
-    no.classList.add(!entreItens ? 'alvo' : vertical ? (metade(e) ? 'abaixo' : 'acima') : metade(e) ? 'depois' : 'antes');
+    const entreItens = !no.classList.contains('somar') && !(ehAba && arrastado.tipo === 'botao');
+    no.classList.add(!entreItens ? 'alvo' : metade(e) ? 'depois' : 'antes');
   };
   no.ondragleave = () => no.classList.remove(...MARCAS);
   no.ondrop = (e) => {
@@ -558,6 +578,27 @@ $('inicio').onchange = async () => {
   if (!r.ok) { $('inicio').checked = !$('inicio').checked; return avisar(r.mensagem, false); }
   avisar(r.inicio ? 'Vai ligar junto com o Mac' : 'Não liga mais sozinho');
 };
+let cor;
+function mostrarCor(c) { cor = document.body.dataset.cor = c; for (const r of document.querySelectorAll('[name=cor]')) r.checked = r.value === c; }
+for (const r of document.querySelectorAll('[name=cor]')) r.onchange = async () => {
+  const x = await pedir('/api/editor/cor', { cor: r.value }).catch(() => DESLIGADO);
+  mostrarCor(x.ok ? x.cor : cor); avisar(x.ok ? 'Cor mudou no celular' : x.mensagem, !!x.ok);
+};
+let barra;
+function mostrarBarra(b) {
+  barra = b;
+  for (const r of document.querySelectorAll('[name=barra]')) r.checked = r.value === b.estilo;
+  $('barra-esconder').checked = b.esconder;
+  $('trilho').parentNode.classList.toggle('windows', b.estilo === 'windows');
+}
+async function mudarBarra(nova) {
+  const r = await pedir('/api/editor/barra', { ...barra, ...nova }).catch(() => DESLIGADO);
+  if (!r.ok) { mostrarBarra(barra); return avisar(r.mensagem, false); }
+  mostrarBarra(r.barra);
+  avisar('Barra mudou no celular');
+}
+for (const r of document.querySelectorAll('[name=barra]')) r.onchange = () => mudarBarra({ estilo: r.value });
+$('barra-esconder').onchange = () => mudarBarra({ esconder: $('barra-esconder').checked });
 $('controle').onchange = async () => {
   const r = await pedir('/api/editor/controle', { ligado: $('controle').checked }).catch(() => DESLIGADO);
   if (!r.ok) { $('controle').checked = !$('controle').checked; return avisar(r.mensagem, false); }

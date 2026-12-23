@@ -1,14 +1,17 @@
-import { el, pedir, carregarIcones, montarCamadas, animarToque, iconeAba, ligarSenha, avisar } from '/comum.js';
+import { ligarBarra, ligarRelogio } from '/barra.js';
+import { el, pedir, carregarIcones, montarCamadas, animarToque, iconeAba, COR_ABA, ligarSenha, avisar } from '/comum.js';
 import { ligarAbertos } from '/abertos.js';
 import { ligarTela } from '/tela.js';
 import { criarPaginas, vigiarTimer } from '/paginas.js';
 import { quandoSair } from '/fontes.js';
+import { pintarDestaque } from '/widgets.js';
 
 const $ = (id) => document.getElementById(id);
-const painel = $('painel'), entrada = $('entrada');
+const painel = $('painel'), entrada = $('entrada'), barra = ligarBarra();
+ligarRelogio();
 let biblioteca, versao, programa, modulos, emprestados, abas = [], aba = null, vigiando = false;
 
-function sair() { versao = null; parar(); painel.hidden = true; entrada.hidden = false; }
+function sair() { document.querySelector('.detalhe[open]')?.close(); versao = null; parar(); painel.hidden = true; entrada.hidden = false; }
 // Cada aba só trabalha enquanto está na tela, para poupar o Mac e a bateria.
 function parar() { for (const m of Object.values(modulos || {})) m.parar(); }
 function ligar() { if (!document.hidden && !painel.hidden && aba) modulos[aba.blocos ? 'blocos' : aba.tipo]?.ligar(aba, secao(aba)); }
@@ -24,23 +27,17 @@ function trocarAba(id) {
     $('aba-' + a.id).setAttribute('aria-selected', a === nova);
     $('aba-' + a.id).tabIndex = a === nova ? 0 : -1;
   }
-  $('abas').style.setProperty('--aba', abas.indexOf(nova));
-  $('aba-' + nova.id).scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  barra.escolheu();
   ligar();
 }
 function montarAbas() {
-  const barra = $('abas');
-  barra.style.setProperty('--total', abas.length);
-  barra.classList.toggle('muitas', abas.length > 4);
-  barra.classList.toggle('rola', abas.length > 6);
-  barra.replaceChildren(barra.querySelector('.marcador'), ...abas.map((a, i) => {
-    const b = el('button', '');
-    b.type = 'button'; b.id = 'aba-' + a.id;
-    b.setAttribute('role', 'tab');
-    const nome = el('span', '', a.nome);
-    nome.dataset.nome = a.nome; b.dataset.tipoAba = a.tipo;
-    b.append(iconeAba(a.icone), nome);
-    b.onclick = () => { if (aba === a) return; navigator.vibrate?.(8); trocarAba(a.id); };
+  $('abas').replaceChildren(...abas.map((a, i) => {
+    const b = el('button', ''), peca = el('span', 'peca');
+    b.type = 'button'; b.id = 'aba-' + a.id; b.dataset.tipoAba = a.tipo;
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-label', a.nome);
+    b.style.setProperty('--tom', COR_ABA[a.icone] || '#e5e5ea');
+    peca.append(iconeAba(a.icone)); b.append(peca);
+    b.onclick = () => { if (aba === a) return barra.escolheu(); navigator.vibrate?.(8); trocarAba(a.id); };
     b.onkeydown = (e) => {
       const passo = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
       if (!passo) return;
@@ -92,8 +89,11 @@ async function atualizar() {
   if (!vigiando) { vigiando = true; quandoSair(sair); vigiarTimer(); }
   emprestados.tela.permitir(r.controle);
   abas = r.abas;
+  pintarDestaque(r.cor);
+  barra.configurar(r.barra);
   montarAbas();
   trocarAba(aba?.id); // continua na mesma aba, se ela ainda existir
+  barra.pronta();
 }
 
 async function abrir(t, botao) {
@@ -111,7 +111,7 @@ async function abrir(t, botao) {
 /* ---- desligar e finalizar sessão ---- */
 const menu = $('menu-energia');
 let desarmar = () => {};
-function acabar(titulo, texto) { menu.close(); parar(); versao = null; painel.hidden = entrada.hidden = true; $('fim-titulo').textContent = titulo; $('fim-texto').textContent = texto; $('fim').hidden = false; }
+function acabar(titulo, texto) { menu.close(); document.querySelector('.detalhe[open]')?.close(); parar(); versao = null; painel.hidden = entrada.hidden = true; $('fim-titulo').textContent = titulo; $('fim-texto').textContent = texto; $('fim').hidden = false; }
 let abertura = 0;
 $('energia').onclick = async () => {
   const eu = ++abertura, nota = $('menu-nota');

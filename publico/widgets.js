@@ -18,7 +18,16 @@ export function climaNoTexto(c, biblioteca) { // descrição do tempo e ícone j
   return [texto, icone];
 }
 // Cores do sistema no macOS, usadas como no Monitor de Atividade.
-export const COR = { azul: '10,132,255', vermelho: '255,69,58', verde: '48,209,88', amarelo: '255,214,10', ciano: '100,210,255', roxo: '191,90,242' };
+const VIVAS = { azul: '10,132,255', vermelho: '255,69,58', verde: '48,209,88', amarelo: '255,214,10', ciano: '100,210,255', neutro: '191,90,242' };
+const CALMAS = { vermelho: '250,125,115', amarelo: '238,203,112', neutro: '163,167,179' };
+export const COR = { ...VIVAS };
+// Os gráficos acompanham a cor de destaque escolhida no editor.
+export function pintarDestaque(cor) {
+  document.body.dataset.cor = cor || 'colorido';
+  if (document.body.dataset.cor === 'colorido') return Object.assign(COR, VIVAS);
+  Object.assign(COR, CALMAS);
+  COR.azul = COR.verde = COR.ciano = getComputedStyle(document.body).getPropertyValue('--destaque-rgb').trim().split(/\s+/).join(',');
+}
 
 // Último minuto de cada medida, dividido por todos os gráficos da tela.
 const historia = { cpu: [], sistema: [], memoria: [], desce: [], sobe: [], em: 0, lido: 0 };

@@ -27,6 +27,9 @@ async function jxa(nome, script, args = [], espera = 6000) {
   try { return JSON.parse(r.saida); } catch { avisarFalha(nome, r.falha || 'sem resposta'); return null; }
 }
 
+// Baixa pela rede do próprio macOS (nscurl usa a mesma pilha do Safari).
+const baixarNativo = (url, cabecalhos = {}, espera = 10000) => rodar('/usr/bin/nscurl', [...Object.entries(cabecalhos).flatMap(([k, v]) => ['-H', `${k}: ${v}`]), url], espera);
+const jxaBruto = (script, args = [], espera = 6000) => rodar(OSASCRIPT, ['-l', 'JavaScript', '-e', script, ...args.map(String)], espera);
 const applescript = (linhas, espera = 10000) => rodar(OSASCRIPT, linhas.flatMap((l) => ['-e', l]), espera);
 // Notificação e som no Mac. Os textos são sempre fixos, escritos no programa.
 function avisarNoMac(titulo, texto) {
@@ -77,6 +80,7 @@ const abrirSite = (url) => abrirArgs([url]);
 // Desenha o ícone que o próprio macOS mostra e grava em PNG. Argumentos: pasta, depois pares id, caminho.
 const S_ICONES = `ObjC.import('AppKit');
 function run(a){const fm=$.NSFileManager.defaultManager,ws=$.NSWorkspace.sharedWorkspace,r=[];
+try{const ap=$.NSAppearance.appearanceNamed('NSAppearanceNameDarkAqua');$.NSApplication.sharedApplication.appearance=ap;$.NSAppearance.setCurrentAppearance(ap)}catch(e){} // ícones no modo escuro, quando o app tem
 for(let i=1;i<a.length;i+=2){const id=a[i],c=a[i+1];let ok=false,nome='';
 try{nome=ObjC.unwrap(fm.displayNameAtPath($(c)))||''}catch(e){}
 try{const f=ws.iconForFile($(c)),n=$.NSImage.alloc.initWithSize($.NSMakeSize(160,160));
@@ -121,7 +125,7 @@ function atualizarCatalogo(pasta) {
       try { data = Math.round(fs.statSync(caminho).mtimeMs); } catch { continue; }
       vivos.add(id);
       const g = guardados[id];
-      if (g?.data === data && !g.nome.includes('\u00AD')) catalogo.set(id, { nome: g.nome, app, icone: g.icone });
+      if (g?.data === data && g.escuro && !g.nome.includes('\u00AD')) catalogo.set(id, { nome: g.nome, app, icone: g.icone });
       else { if (!catalogo.has(id)) catalogo.set(id, { nome: app, app, icone: false }); faltam.push({ id, app, caminho, data }); }
     }
     for (const id of catalogo.keys()) if (!vivos.has(id)) catalogo.delete(id);
@@ -133,7 +137,7 @@ function atualizarCatalogo(pasta) {
         const icone = !!x?.ok || await iconePeloPacote(f.caminho, destino);
         const nome = (x?.nome || f.app).replace(/\.app$|\u00AD/g, '');
         catalogo.set(f.id, { nome, app: f.app, icone });
-        guardados[f.id] = { nome, icone, data: f.data };
+        guardados[f.id] = { nome, icone, data: f.data, escuro: true };
       }
       fs.writeFileSync(arq, JSON.stringify(guardados), { mode: 0o600 });
     }
@@ -328,7 +332,8 @@ async function mouse(acao, tela, fx, fy) {
 
 /* ---------- aba Controles ---------- */
 
-const CONTROLES = ['micro', 'mudo', 'menos', 'mais', 'captura', 'terminal', 'downloads', 'bloquear'];
+const CONTROLES_FABRICA = ['micro', 'mudo', 'menos', 'mais', 'captura', 'terminal', 'downloads', 'bloquear', 'acordar'];
+const CONTROLES = [...CONTROLES_FABRICA, 'tocar', 'proxima', 'anterior', 'brilhomenos', 'brilhomais', 'missao', 'mesa', 'spotlight', 'apagar', 'ajustes'];
 // Responde sempre com o estado depois da ação. Algumas saídas de som, como monitores, não têm volume: vem null.
 const S_SOM = `function run(a){const x=Application.currentApplication();x.includeStandardAdditions=true;
 const n=v=>typeof v==='number'?v:null,ler=()=>{const v=x.getVolumeSettings();return{volume:n(v.outputVolume),mudo:v.outputMuted===true,micro:n(v.inputVolume)}};
@@ -375,6 +380,19 @@ async function controlar(acao) {
   }
   if (acao === 'captura') return salvarCaptura();
   if (acao === 'terminal') { const ok = await abrirApp('Terminal'); return { ok, mensagem: ok ? 'Terminal aberto' : 'O Mac não abriu o Terminal' }; }
+  if (['brilhomenos', 'brilhomais', 'spotlight'].includes(acao)) { // teclas do Mac, pelo System Events (precisa de Acessibilidade)
+    const tecla = { brilhomenos: 'key code 145', brilhomais: 'key code 144', spotlight: 'keystroke space using command down' }[acao];
+    const r = await applescript([`tell application "System Events" to ${tecla}`]);
+    if (!r.ok) return { ok: false, mensagem: /1002|não tem permissão|not allowed/i.test(r.falha) ? 'Libere o Terminal em Ajustes > Privacidade e Segurança > Acessibilidade' : 'O Mac não aceitou a tecla' };
+    return { ok: true, mensagem: { brilhomenos: 'Brilho menor', brilhomais: 'Brilho maior', spotlight: 'Spotlight aberto' }[acao] };
+  }
+  if (acao === 'missao' || acao === 'mesa') { const ok = await abrirArgs(['-a', 'Mission Control', ...(acao === 'mesa' ? ['--args', '1'] : [])]); return { ok, mensagem: ok ? (acao === 'mesa' ? 'Mesa à mostra' : 'Mission Control') : 'O Mac não abriu o Mission Control' }; }
+  if (acao === 'acordar') { // conta como atividade da pessoa: acende a tela e zera o tempo de repouso; não passa pela senha
+    const { ok } = await rodar(CAFFEINATE, ['-u', '-t', '2']);
+    return { ok, mensagem: ok ? 'Mac acordado' : 'O Mac não acendeu a tela' };
+  }
+  if (acao === 'apagar') { const { ok } = await rodar(PMSET, ['displaysleepnow']); return { ok, mensagem: ok ? 'Tela apagada' : 'O Mac não apagou a tela' }; }
+  if (acao === 'ajustes') { const ok = await abrirArgs(['-b', 'com.apple.systempreferences']); return { ok, mensagem: ok ? 'Ajustes abertos' : 'O Mac não abriu os Ajustes' }; }
   if (acao === 'downloads') { const ok = await abrirArgs([path.join(os.homedir(), 'Downloads')]); return { ok, mensagem: ok ? 'Downloads aberta' : 'O Mac não abriu a pasta' }; }
   if (await jxa('Bloquear', S_BLOQUEAR) === 0) return { ok: true, mensagem: 'Mac bloqueado' };
   const { ok } = await rodar(PMSET, ['displaysleepnow']); // plano B: apaga a tela, e o macOS pede a senha conforme os Ajustes
@@ -387,7 +405,8 @@ async function diagnosticar(midia) {
   const trava = await jxa('Bloquear', `ObjC.import('Foundation');function run(){$.NSBundle.bundleWithPath('/System/Library/PrivateFrameworks/login.framework').load;
 ObjC.bindFunction('dlopen',['void *',['char *','int']]);ObjC.bindFunction('dlsym',['void *',['void *','char *']]);
 const h=$.dlopen('/System/Library/PrivateFrameworks/login.framework/login',9);return JSON.stringify({achou:String($.dlsym(h,'SACLockScreenImmediate'))})}`);
-  return { som: s, gravaSom: JSON.stringify(igual) === JSON.stringify(s), conexao: ligacao, vazao: await vazao(), trava, midia };
+  const senha = await rodar('/usr/sbin/sysadminctl', ['-screenLock', 'status']), segura = await rodar(PMSET, ['-g', 'assertions']);
+  return { senhaTela: `${senha.saida} ${senha.falha}`.trim().slice(-160), repouso: segura.saida.split('\n').filter((l) => /caffeinate|PreventSystemSleep/.test(l)).map((l) => l.trim()).slice(0, 4), som: s, gravaSom: JSON.stringify(igual) === JSON.stringify(s), conexao: ligacao, vazao: await vazao(), trava, midia };
 }
 
 /* ---------- desligar e finalizar sessão ---------- */
@@ -420,12 +439,13 @@ async function energia(acao) {
   return { ok: true, mensagem: acao === 'desligar' ? 'O Mac está desligando' : 'O Mac está finalizando a sessão' };
 }
 
-// Com o Tailscale ligado, o Mac na tomada não entra em repouso sozinho enquanto o servidor roda.
+// Na tomada, o Mac não entra em repouso sozinho enquanto o servidor roda. A tela continua apagando e bloqueando.
 let cafe = null;
 function manterAcordado(sim) {
   if (sim && !cafe) {
-    cafe = spawn(CAFFEINATE, ['-s', '-w', String(process.pid)], { stdio: 'ignore' });
-    cafe.on('error', (e) => avisarFalha('Repouso', e.message));
+    const c = cafe = spawn(CAFFEINATE, ['-s', '-w', String(process.pid)], { stdio: 'ignore' });
+    c.on('error', (e) => { avisarFalha('Repouso', e.message); if (cafe === c) cafe = null; });
+    c.on('exit', () => { if (cafe === c) cafe = null; });
   } else if (!sim && cafe) { cafe.kill(); cafe = null; }
 }
 
@@ -452,4 +472,4 @@ function ligarNoInicio(sim, pastaDados) {
 }
 const ligaNoInicio = () => fs.existsSync(AGENTE);
 
-module.exports = { processos, jxa, avisarNoMac, vazao, conexao, controlar, lerSom, CONTROLES, diagnosticar, ligarNoInicio, ligaNoInicio, localizarApps, atualizarCatalogo, lerCatalogo, ENERGIA, energiaLiberada, energia, manterAcordado, abrirApp, abrirSite, desempenho, appsAbertos, agirNoApp, capturar, mouse, ACOES_MOUSE, SCRIPTS: { S_ICONES, S_APPS, S_ACAO, S_TELAS, S_MOUSE, S_WIFI, S_SOM, S_BLOQUEAR } };
+module.exports = { rodar, processos, jxa, jxaBruto, baixarNativo, avisarNoMac, vazao, conexao, controlar, lerSom, CONTROLES, CONTROLES_FABRICA, diagnosticar, ligarNoInicio, ligaNoInicio, localizarApps, atualizarCatalogo, lerCatalogo, ENERGIA, energiaLiberada, energia, manterAcordado, abrirApp, abrirSite, desempenho, appsAbertos, agirNoApp, capturar, mouse, ACOES_MOUSE, SCRIPTS: { S_ICONES, S_APPS, S_ACAO, S_TELAS, S_MOUSE, S_WIFI, S_SOM, S_BLOQUEAR } };

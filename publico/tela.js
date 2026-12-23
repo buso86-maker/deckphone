@@ -36,7 +36,7 @@ export function ligarTela(sair) {
     } catch { if (eu !== vivo) return; aviso.textContent = 'Sem conexão com o Mac. Tentando de novo.'; espera = 2000; }
     if (eu === vivo) relogio = setTimeout(() => quadro(eu), espera);
   }
-  const nomearTela = () => { $('cmd-tela').textContent = `Tela ${monitor + 1}`; };
+  const nomearTela = () => { $('cmd-tela').querySelector('span').textContent = `Tela ${monitor + 1}`; };
 
   /* ---- ampliar e arrastar ---- */
   function aplicar() {
@@ -45,7 +45,7 @@ export function ligarTela(sair) {
     px = Math.min(0, Math.max(l - l * z, px));
     py = Math.min(0, Math.max(a - a * z, py));
     img.style.transform = `translate(${px}px, ${py}px) scale(${z})`;
-    $('cmd-zoom').textContent = z > 1.05 ? 'Ver tudo' : 'Ampliar';
+    $('cmd-zoom').querySelector('span').textContent = z > 1.05 ? 'Ver tudo' : 'Ampliar';
   }
   function ampliar(novo, cx, cy) {
     novo = Math.min(6, Math.max(1, novo));
@@ -72,8 +72,20 @@ export function ligarTela(sair) {
       if (!r.ok) avisar(`Erro: ${r.mensagem}`, false);
     });
   }
+  // Central: abre ao tocar na tela (quando não está controlando) ou pelo botão do canto.
+  const central = $('central');
+  let fechaSozinha;
+  function mostrarCentral(sim) {
+    clearTimeout(fechaSozinha);
+    if (central.hidden === sim) document.dispatchEvent(new CustomEvent('central', { detail: sim })); // a barra das abas aparece e some junto
+    central.hidden = !sim; $('abrir-central').hidden = sim;
+    $('abrir-central').setAttribute('aria-expanded', sim);
+    if (sim) fechaSozinha = setTimeout(() => mostrarCentral(false), 8000);
+  }
   function tocar(p, direito) {
-    const ponto = controlando && !img.hidden && fracao(p.x, p.y);
+    if (!controlando) { if (!direito) mostrarCentral(central.hidden); return; }
+    if (!central.hidden) return mostrarCentral(false);
+    const ponto = !img.hidden && fracao(p.x, p.y);
     if (!ponto) return;
     const marca = el('i', 'toque');
     marca.style.left = `${p.x}px`; marca.style.top = `${p.y}px`;
@@ -122,9 +134,14 @@ export function ligarTela(sair) {
   function controlar(sim) {
     controlando = sim;
     visor.classList.toggle('controlando', sim);
+    $('acesso').classList.toggle('controlando', sim);
     $('cmd-controle').setAttribute('aria-pressed', sim);
+    $('cmd-controle').querySelector('span').textContent = sim ? 'Controlando' : 'Controlar';
     $('cmd-subir').hidden = $('cmd-descer').hidden = !sim;
   }
+  for (const id of ['cmd-tela', 'cmd-zoom', 'cmd-controle', 'cmd-subir', 'cmd-descer']) $(id).addEventListener('click', () => { navigator.vibrate?.(8); if (!central.hidden) mostrarCentral(true); });
+  $('cmd-fechar').onclick = () => mostrarCentral(false);
+  $('abrir-central').onclick = () => mostrarCentral(true);
   $('cmd-tela').onclick = () => {
     monitor = monitor ? 0 : 1;
     z = 1; aplicar(); nomearTela();
@@ -134,7 +151,7 @@ export function ligarTela(sair) {
   $('cmd-controle').onclick = () => {
     if (!permitido) return avisar('Ligue o controle no editor, no Mac', false);
     controlar(!controlando);
-    if (controlando) avisar('Toque para clicar. Segure para o botão direito.');
+    if (controlando) { avisar('Toque para clicar. Segure para o botão direito.'); mostrarCentral(false); }
   };
   $('cmd-subir').onclick = () => mouse('subir', ultimo);
   $('cmd-descer').onclick = () => mouse('descer', ultimo);
@@ -142,6 +159,6 @@ export function ligarTela(sair) {
   return {
     permitir(sim) { permitido = !!sim; if (!permitido) controlar(false); },
     ligar() { const eu = ++vivo; clearTimeout(relogio); aplicar(); quadro(eu); },
-    parar() { vivo++; clearTimeout(relogio); clearTimeout(longo); dedos.clear(); },
+    parar() { vivo++; clearTimeout(relogio); clearTimeout(longo); dedos.clear(); mostrarCentral(false); },
   };
 }
